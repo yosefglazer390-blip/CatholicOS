@@ -52,6 +52,21 @@ These are retro-inspired looks, not Microsoft or Apple software. All Windows and
 
 The ready-to-use ISO is on this repository's **[Releases](../../releases/latest)** page. GitHub builds it automatically every time the project changes. Write it to a USB stick (8 GB or larger) with [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/), then boot from it.
 
+## Updates
+
+**On a computer already running Lumen OS:** open **Lumen Updater** from the menu. It also shows a notification shortly after login when a new build is out. It installs:
+- the newest Lumen apps, prayers, themes and settings from this repository's latest release (the `lumen-update.tar.gz` file), and
+- Debian security and program updates (also installed automatically every day).
+
+Updating needs an administrator password, so children's accounts can't change the system. If an administrator has edited one of Lumen's settings files in `/etc` (for example, turning off the family filter), the updater keeps their version and saves the new one beside it as `*.lumen-new`. From a terminal, run `lumen-update check` or `sudo lumen-update apply --system`. Updates come from the repository named in `/etc/lumen/update.conf`.
+
+**The ISO on GitHub** is rebuilt automatically:
+- whenever you push changes to `main` (README and screenshot changes don't trigger it),
+- every Sunday, so new downloads include the latest Debian security fixes, and
+- on demand: open **Actions → Build Lumen OS ISO → Run workflow**.
+
+Each build becomes a new release (`v1.0-buildN`). Its build number is what Lumen Updater compares against.
+
 ## Building the ISO yourself
 
 You need a **Debian 13** machine or VM (Ubuntu hosts usually fail with live-build). Plan for about 15 GB of free disk space and a good internet connection.

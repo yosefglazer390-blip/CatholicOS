@@ -18,7 +18,12 @@ apt-get install -y live-build debootstrap squashfs-tools xorriso \
                    isolinux syslinux-common grub-efi-amd64-bin grub-pc-bin mtools
 
 # Executable bits can be lost when the project is copied around
-chmod +x auto/* config/hooks/normal/*.hook.chroot config/includes.chroot/usr/bin/*
+chmod +x auto/* tools/*.sh config/hooks/normal/*.hook.chroot \
+         config/includes.chroot/usr/bin/* config/includes.chroot/usr/sbin/*
+
+# Build number, update source and file manifest (used by the in-OS updater)
+apt-get install -y cpio
+./tools/stamp-version.sh
 
 lb clean --purge || true
 lb config

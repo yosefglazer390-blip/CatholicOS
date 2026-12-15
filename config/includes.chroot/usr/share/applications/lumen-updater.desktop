@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen Updater
+Comment=Get the newest Lumen OS features, prayers and security fixes
+Exec=lumen-updater
+Icon=lumen-updater
+Categories=System;Settings;
+Keywords=update;upgrade;software;
+Terminal=false

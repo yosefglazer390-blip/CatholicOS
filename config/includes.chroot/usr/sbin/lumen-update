@@ -1,0 +1,307 @@
+#!/usr/bin/python3
+"""lumen-update — keep Lumen OS up to date from its GitHub releases.
+
+  lumen-update check [--json]          Is a newer Lumen build available? (no admin needed)
+  lumen-update apply [--system]        Install the newest Lumen build (admin)
+                                       --system also installs Debian updates
+  lumen-update apply --bundle FILE     Install from a downloaded update bundle
+
+Each GitHub release carries lumen-update.tar.gz (+ .sha256). The bundle holds
+every file Lumen adds to the system, a MANIFEST of their checksums and the
+package list. Files under /etc that an administrator has changed are never
+overwritten: the new version is saved next to them as "<file>.lumen-new".
+
+Progress lines for the Updater app look like:  PROGRESS <0-100> <message>
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+
+ROOT = os.environ.get("LUMEN_ROOT", "/")          # for testing into a fake root
+CONF = os.path.join(ROOT, "etc/lumen/update.conf")
+VERSION_FILE = os.path.join(ROOT, "etc/lumen/version")
+STATE_DIR = os.path.join(ROOT, "var/lib/lumen-update")
+MANIFEST_FILE = os.path.join(STATE_DIR, "installed.manifest")
+CACHE_DIR = os.path.join(ROOT, "var/cache/lumen-update")
+BUNDLE = "lumen-update.tar.gz"
+# Packages that belong only to the live USB / installer — never reinstall these
+SKIP_PACKAGES_PREFIX = ("live-", "calamares")
+UA = {"User-Agent": "lumen-update/1.0", "Accept": "application/vnd.github+json"}
+
+
+def progress(pct, msg):
+    print(f"PROGRESS {int(pct)} {msg}", flush=True)
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def read_kv(path):
+    out = {}
+    try:
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    out[k.strip()] = v.strip().strip('"')
+    except OSError:
+        pass
+    return out
+
+
+def current_build():
+    try:
+        return int(read_kv(VERSION_FILE).get("BUILD", "0"))
+    except ValueError:
+        return 0
+
+
+def repo():
+    return read_kv(CONF).get("REPO", "yosefglazer390-blip/CatholicOS")
+
+
+def build_from_tag(tag):
+    # tags look like v1.0-build12
+    digits = tag.rsplit("build", 1)[-1]
+    return int(digits) if digits.isdigit() else 0
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def latest_release():
+    rel = fetch_json(f"https://api.github.com/repos/{repo()}/releases/latest")
+    assets = {a["name"]: a["browser_download_url"] for a in rel.get("assets", [])}
+    return {
+        "tag": rel.get("tag_name", ""),
+        "build": build_from_tag(rel.get("tag_name", "")),
+        "name": rel.get("name", ""),
+        "notes": rel.get("body", ""),
+        "url": rel.get("html_url", ""),
+        "bundle": assets.get(BUNDLE),
+        "bundle_sha": assets.get(BUNDLE + ".sha256"),
+    }
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download(url, dest, pct_from, pct_to, label):
+    req = urllib.request.Request(url, headers={"User-Agent": UA["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as out:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        while True:
+            chunk = r.read(1 << 16)
+            if not chunk:
+                break
+            out.write(chunk)
+            done += len(chunk)
+            if total:
+                progress(pct_from + (pct_to - pct_from) * done / total,
+                         f"{label} ({done // 1048576} of {total // 1048576} MB)")
+
+
+def read_manifest(path):
+    m = {}
+    try:
+        with open(path) as f:
+            for line in f:
+                parts = line.rstrip("\n").split("  ", 1)
+                if len(parts) == 2:
+                    m[parts[1]] = parts[0]
+    except OSError:
+        pass
+    return m
+
+
+def cmd_check(as_json):
+    cur = current_build()
+    try:
+        rel = latest_release()
+    except Exception as e:  # network trouble is normal (offline laptop)
+        if as_json:
+            print(json.dumps({"ok": False, "error": str(e), "current": cur}))
+        else:
+            print(f"Could not reach GitHub: {e}")
+        return 2
+    available = rel["build"] > cur and bool(rel["bundle"])
+    if as_json:
+        print(json.dumps({"ok": True, "current": cur, "latest": rel["build"],
+                          "available": available, **rel}))
+    else:
+        print(f"Installed: build {cur}   Latest: build {rel['build']} ({rel['tag']})")
+        print("An update is available." if available else "Lumen OS is up to date.")
+    return 0 if not available else 10
+
+
+def safe_members(tar):
+    for m in tar.getmembers():
+        name = os.path.normpath(m.name)
+        if name.startswith("..") or os.path.isabs(name) or m.issym() or m.islnk() or m.isdev():
+            raise RuntimeError(f"Unsafe path in update bundle: {m.name}")
+        yield m
+
+
+def install_files(stage):
+    new = read_manifest(os.path.join(stage, "MANIFEST"))
+    old = read_manifest(MANIFEST_FILE)
+    files_root = os.path.join(stage, "files")
+    kept, installed, removed = [], 0, 0
+    total = max(1, len(new))
+    for i, (rel, digest) in enumerate(sorted(new.items())):
+        if i % 200 == 0:
+            progress(40 + 35 * i / total, "Installing Lumen files…")
+        src = os.path.join(files_root, rel)
+        dst = os.path.join(ROOT, rel)
+        if os.path.exists(dst):
+            cur = sha256(dst)
+            if cur == digest:
+                continue
+            # An administrator changed this settings file since Lumen installed it
+            if rel.startswith("etc/") and rel in old and cur != old[rel]:
+                shutil.copy2(src, dst + ".lumen-new")
+                kept.append("/" + rel)
+                continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        tmp = dst + ".lumen-tmp"
+        shutil.copy2(src, tmp)
+        os.replace(tmp, dst)
+        installed += 1
+    # Files Lumen used to ship but no longer does (only if nobody changed them)
+    for rel, digest in old.items():
+        if rel not in new:
+            dst = os.path.join(ROOT, rel)
+            if os.path.isfile(dst) and sha256(dst) == digest:
+                os.remove(dst)
+                removed += 1
+    os.makedirs(STATE_DIR, exist_ok=True)
+    shutil.copy2(os.path.join(stage, "MANIFEST"), MANIFEST_FILE)
+    log(f"Installed {installed} changed files, removed {removed} old files.")
+    for k in kept:
+        log(f"Kept your changes to {k} (new version saved as {k}.lumen-new)")
+    return kept
+
+
+def apt(*args):
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+    return subprocess.run(["apt-get", "-y", "-o", "Dpkg::Options::=--force-confold", *args],
+                          env=env, check=False).returncode
+
+
+def install_new_packages(stage):
+    try:
+        with open(os.path.join(stage, "packages.list")) as f:
+            wanted = [l.split("#")[0].strip() for l in f]
+    except OSError:
+        return
+    wanted = [p for p in wanted if p and not p.startswith(SKIP_PACKAGES_PREFIX)]
+    missing = []
+    for p in wanted:
+        r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", p],
+                           capture_output=True, text=True)
+        if "install ok installed" not in r.stdout:
+            missing.append(p)
+    if not missing:
+        return
+    progress(80, f"Installing {len(missing)} new program(s)…")
+    apt("update")
+    if apt("install", *missing) != 0:
+        log("Some new programs could not be installed; they will be tried again next time.")
+
+
+def post_install():
+    progress(90, "Finishing up…")
+    for cmd in (["python3", "-m", "compileall", "-q", os.path.join(ROOT, "usr/share/lumen")],
+                ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/hicolor")],
+                ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/Chicago95")],
+                ["update-desktop-database", "-q", os.path.join(ROOT, "usr/share/applications")]):
+        subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def cmd_apply(system, bundle_path=None):
+    if os.geteuid() != 0 and ROOT == "/":
+        log("Installing updates needs an administrator. Try:  sudo lumen-update apply")
+        return 1
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    new_build = None
+    if bundle_path is None:
+        progress(2, "Checking GitHub for the newest Lumen OS…")
+        rel = latest_release()
+        if rel["build"] <= current_build() or not rel["bundle"]:
+            log("Lumen OS is already up to date.")
+            bundle_path = None
+        else:
+            new_build = rel["build"]
+            bundle_path = os.path.join(CACHE_DIR, BUNDLE)
+            download(rel["bundle"], bundle_path, 5, 30, "Downloading update")
+            if rel["bundle_sha"]:
+                sha_file = bundle_path + ".sha256"
+                download(rel["bundle_sha"], sha_file, 30, 31, "Downloading checksum")
+                expected = open(sha_file).read().split()[0]
+                progress(32, "Checking the download is complete and genuine…")
+                if sha256(bundle_path) != expected:
+                    log("The download was damaged (checksum mismatch). Nothing was changed.")
+                    return 3
+    if bundle_path:
+        with tempfile.TemporaryDirectory(dir=CACHE_DIR) as stage:
+            progress(35, "Unpacking…")
+            with tarfile.open(bundle_path) as tar:
+                tar.extractall(stage, members=safe_members(tar))
+            install_files(stage)
+            if ROOT == "/":
+                install_new_packages(stage)
+                post_install()
+            vfile = os.path.join(stage, "VERSION")
+            if os.path.exists(vfile):
+                os.makedirs(os.path.dirname(VERSION_FILE), exist_ok=True)
+                shutil.copy2(vfile, VERSION_FILE)
+            new_build = current_build()
+    if system and ROOT == "/":
+        progress(92, "Installing Debian security and program updates…")
+        apt("update")
+        apt("full-upgrade")
+        apt("autoremove")
+    progress(100, "Done!")
+    if new_build:
+        log(f"Lumen OS is now at build {new_build}. Log out and back in to see every change.")
+    return 0
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[1] == "check":
+        return cmd_check("--json" in argv)
+    if argv[1] == "apply":
+        bundle = None
+        if "--bundle" in argv:
+            bundle = argv[argv.index("--bundle") + 1]
+        try:
+            return cmd_apply("--system" in argv, bundle)
+        except Exception as e:
+            log(f"Update failed: {e}")
+            return 4
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -15,3 +15,5 @@ config/chroot
 config/common
 config/source
 __pycache__/
+config/includes.chroot/etc/lumen/version
+config/includes.chroot/var/lib/lumen-update/

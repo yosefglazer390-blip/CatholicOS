@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen Update Notifier
+Exec=sh -c "sleep 120; exec lumen-updater --notify"
+Icon=lumen-updater
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

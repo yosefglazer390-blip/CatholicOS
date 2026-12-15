@@ -5,13 +5,16 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
+  # Weekly rebuild so new downloads include the latest Debian security fixes
+  schedule:
+    - cron: "17 9 * * 0"   # Sundays 09:17 UTC
 
 permissions:
   contents: write
 
 concurrency:
   group: build-iso
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -31,6 +34,8 @@ jobs:
         run: |
           docker run --rm --privileged \
             -v "$PWD":/build -w /build \
+            -e LUMEN_BUILD="${{ github.run_number }}" \
+            -e LUMEN_REPO="${{ github.repository }}" \
             debian:trixie \
             bash -c "apt-get update && apt-get install -y ca-certificates && ./build.sh"
 
@@ -41,6 +46,9 @@ jobs:
           ISO=lumen-os-1.0-amd64.iso
           test -f "$ISO"
           mkdir -p release
+          # Update bundle for "Lumen Updater" inside the OS
+          sudo apt-get install -y cpio >/dev/null
+          ./tools/make-update-bundle.sh release
           sha256sum "$ISO" > release/SHA256SUMS.txt
           SIZE=$(stat -c %s "$ISO")
           echo "ISO size: $SIZE bytes"
@@ -76,5 +84,8 @@ jobs:
             echo "Use [balenaEtcher](https://etcher.balena.io/) (Windows/Mac/Linux) or [Rufus](https://rufus.ie/) (Windows) to write the ISO to a USB stick (8 GB or larger), then boot from it."
             echo
             echo "Check your download against \`SHA256SUMS.txt\`."
+            echo
+            echo "### Already using Lumen OS?"
+            echo "Open **Lumen Updater** from the menu (or wait for the update notification). No need to reinstall."
           } > notes.md
           gh release create "$TAG" release/* --title "Lumen OS 1.0 (build ${{ github.run_number }})" --notes-file notes.md --latest
