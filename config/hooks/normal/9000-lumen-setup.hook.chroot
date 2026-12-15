@@ -12,11 +12,14 @@ Lumen OS 1.0 — a family-friendly Catholic desktop, built on Debian 13 "trixie"
 REL
 echo "Lumen OS \\n \\l" > /etc/issue
 
-# Wallpaper everywhere (desktop, login screen)
+# Wallpaper everywhere (desktop, login screen).
+# Debian's Xfce profile points every monitor at /usr/share/images/desktop-base/default,
+# which Debian 13 no longer creates.
+mkdir -p /usr/share/images/desktop-base
 update-alternatives --install /usr/share/images/desktop-base/desktop-background \
   desktop-background /usr/share/backgrounds/lumen/lumen-classic.png 100
 update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-classic.png
-ln -sf /usr/share/backgrounds/lumen/lumen-classic.png /usr/share/images/desktop-base/default 2>/dev/null || true
+ln -sf /usr/share/backgrounds/lumen/lumen-classic.png /usr/share/images/desktop-base/default
 
 # Firefox reads policies from either place depending on version
 mkdir -p /etc/firefox-esr/policies /etc/firefox/policies

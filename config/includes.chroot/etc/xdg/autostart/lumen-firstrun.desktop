@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen first-run setup
+Comment=Applies the chosen Windows 98 or Mac OS X look the first time each person logs in
+Exec=sh -c 'f="$HOME/.config/lumen/applied"; [ -f "$f" ] && exit 0; sleep 4; lumen-layout "$(cat "$HOME/.config/lumen/layout" 2>/dev/null || echo windows)" && touch "$f"'
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

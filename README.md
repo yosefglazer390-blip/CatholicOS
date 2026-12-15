@@ -102,6 +102,13 @@ This produces `lumen-os-1.0-amd64.iso` (aimed at under 2 GB so GitHub can host i
 
 **Try it in a VM first:** GNOME Boxes, VirtualBox or UTM (on Intel Macs) with 4 GB RAM and a 25 GB disk.
 
+### VirtualBox
+1. **New** → name it *Lumen*, choose the ISO, and **tick "Skip Unattended Installation"**. Unattended install only works with Debian's text installer and breaks this live disc. ISOs from 2026-12-15 onward no longer trigger it, but ticking the box is harmless.
+2. Type **Linux**, version **Debian (64-bit)**.
+3. **4096 MB** memory, **2** processors, and a 25 GB disk.
+4. In **Settings → Display**, set Graphics Controller to **VMSVGA** and Video Memory to **128 MB**.
+5. Start it, and pick **Live system** in the boot menu. The first boot can take a minute. To install, double-click **Install Debian** on the desktop.
+
 ### Hardware notes
 - Works on most PCs from about 2012 onward (64-bit, 4 GB RAM recommended, 2 GB minimum).
 - **Intel Macs** can boot it (hold ⌥ Option at startup). **Apple Silicon Macs (M1 and newer) can't run this ISO**, because it is built for x86-64 PCs.
