@@ -39,7 +39,11 @@ dmz-cursor-theme
 gtk2-engines-murrine
 gtk2-engines-pixbuf
 x11-xserver-utils
-fonts-noto
+# Noto core fonts only (the full set adds ~500 MB of CJK/extra fonts;
+# install fonts-noto-cjk from Software if needed)
+fonts-noto-core
+fonts-noto-ui-core
+fonts-noto-mono
 fonts-noto-color-emoji
 fonts-liberation2
 fonts-crosextra-carlito
@@ -53,7 +57,6 @@ libreoffice-writer
 libreoffice-calc
 libreoffice-impress
 libreoffice-gtk3
-libreoffice-l10n-en-gb
 hunspell-en-us
 mousepad
 ristretto
@@ -66,13 +69,16 @@ gnome-software-plugin-flatpak
 flatpak
 system-config-printer
 cups
-printer-driver-all
+# Most printers work driverless (IPP Everywhere / AirPrint); these cover HP and many others
+cups-filters
+printer-driver-hpcups
+printer-driver-gutenprint
 
 # ---- Education (schools & families)
-gcompris-qt
+# GCompris and KTurtle pull in large Qt/KDE libraries; they are one click
+# away in Software (or add them back here if size is not a concern).
 tuxpaint
 tuxmath
-kturtle
 
 # ---- Windows/Mac drive & file compatibility
 exfatprogs

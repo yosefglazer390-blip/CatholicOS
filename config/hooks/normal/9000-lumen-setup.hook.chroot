@@ -31,3 +31,8 @@ plymouth-set-default-theme spinner 2>/dev/null || true
 
 for t in hicolor Chicago95; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
 update-desktop-database -q || true
+
+# Trim leftovers to keep the ISO small
+find /usr/share/doc -mindepth 1 ! -name copyright ! -type d -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
+rm -rf /usr/share/man/* /usr/share/info/* 2>/dev/null || true

@@ -52,6 +52,8 @@ jobs:
           sha256sum "$ISO" > release/SHA256SUMS.txt
           SIZE=$(stat -c %s "$ISO")
           echo "ISO size: $SIZE bytes"
+          echo "size_mb=$((SIZE / 1048576))" >> "$GITHUB_OUTPUT"
+          echo "### ISO size: $((SIZE / 1048576)) MB" >> "$GITHUB_STEP_SUMMARY"
           # GitHub release files must be under 2 GiB each
           if [ "$SIZE" -lt 2100000000 ]; then
             mv "$ISO" release/
@@ -72,6 +74,8 @@ jobs:
             echo
             echo "A family-friendly Catholic desktop based on Debian 13, with a Windows 98 look and a Mac OS X look."
             echo
+            echo "ISO size: ${{ steps.prep.outputs.size_mb }} MB"
+            echo
             if [ "${{ steps.prep.outputs.split }}" = "yes" ]; then
               echo "### The ISO is in parts (GitHub limits each file to 2 GB)"
               echo "Download **every** \`.part\` file into one folder, then join them:"
@@ -89,3 +93,14 @@ jobs:
             echo "Open **Lumen Updater** from the menu (or wait for the update notification). No need to reinstall."
           } > notes.md
           gh release create "$TAG" release/* --title "Lumen OS 1.0 (build ${{ github.run_number }})" --notes-file notes.md --latest
+
+      - name: Remove old releases (keep the newest 3)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 --exclude-drafts --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+          while read -r tag; do
+            echo "Deleting old release $tag"
+            gh release delete "$tag" --yes --cleanup-tag
+          done

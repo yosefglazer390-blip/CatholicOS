@@ -7,7 +7,7 @@ lb config noauto \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
   --debian-installer none \
-  --firmware-binary true \
+  --firmware-binary false \
   --firmware-chroot true \
   --security true \
   --updates true \

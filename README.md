@@ -52,6 +52,18 @@ These are retro-inspired looks, not Microsoft or Apple software. All Windows and
 
 The ready-to-use ISO is on this repository's **[Releases](../../releases/latest)** page. GitHub builds it automatically every time the project changes. Write it to a USB stick (8 GB or larger) with [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/), then boot from it.
 
+## Keeping the download small
+
+The ISO is trimmed to fit GitHub's 2 GB-per-file limit:
+- **Compressed system image** (xz).
+- **Hardware drivers are installed once** inside the system (Wi-Fi, graphics, sound) rather than also stored as a second copy on the disc.
+- **Only the core Noto fonts**, not the 500 MB of Chinese, Japanese and Korean fonts. Install `fonts-noto-cjk` from Software if needed.
+- **Driverless printing** plus HP and Gutenprint drivers, instead of every printer driver.
+- **No manuals or extra documentation, and only English and Spanish translations.** This also applies to programs installed later (see `/etc/dpkg/dpkg.cfg.d/01-lumen-slim`).
+- **GCompris and KTurtle** are a click away in Software, not built in. Add them back to `config/package-lists/lumen.list.chroot` if size isn't a concern.
+
+If a build still comes out over 2 GB, the release splits it into parts with joining instructions. GitHub keeps the newest 3 releases and deletes older ones automatically.
+
 ## Updates
 
 **On a computer already running Lumen OS:** open **Lumen Updater** from the menu. It also shows a notification shortly after login when a new build is out. It installs:
@@ -75,7 +87,7 @@ You need a **Debian 13** machine or VM (Ubuntu hosts usually fail with live-buil
 sudo ./build.sh
 ```
 
-This produces `lumen-os-1.0-amd64.iso` (about 3 GB). The first build takes roughly 30–60 minutes. Write the ISO to a USB stick with **balenaEtcher** or **Rufus**, boot from it, try it live, then click **Install Debian** (Calamares) on the desktop. The installer can set up Lumen alongside Windows.
+This produces `lumen-os-1.0-amd64.iso` (aimed at under 2 GB so GitHub can host it as one file). The first build takes roughly 30–60 minutes. Write the ISO to a USB stick with **balenaEtcher** or **Rufus**, boot from it, try it live, then click **Install Debian** (Calamares) on the desktop. The installer can set up Lumen alongside Windows.
 
 **Try it in a VM first:** GNOME Boxes, VirtualBox or UTM (on Intel Macs) with 4 GB RAM and a 25 GB disk.
 
