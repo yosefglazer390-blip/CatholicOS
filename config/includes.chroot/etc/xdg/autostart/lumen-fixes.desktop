@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen small fixes
+Comment=Small settings fixes applied at login (safe to run every time)
+Exec=xfconf-query -c xfwm4 -p /general/show_dock_shadow -n -t bool -s false
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

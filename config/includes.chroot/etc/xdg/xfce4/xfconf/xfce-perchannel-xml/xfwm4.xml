@@ -6,5 +6,6 @@
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="snap_to_border" type="bool" value="true"/>
     <property name="tile_on_move" type="bool" value="true"/>
+    <property name="show_dock_shadow" type="bool" value="false"/>
   </property>
 </channel>

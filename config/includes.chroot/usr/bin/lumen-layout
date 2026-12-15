@@ -154,6 +154,9 @@ q -c xsettings -p /Gtk/CursorThemeName  -n -t string -s "$CURSOR"
 q -c xsettings -p /Gtk/FontName         -n -t string -s "$FONT"
 q -c xfwm4 -p /general/theme            -n -t string -s "$WM"
 q -c xfwm4 -p /general/title_font       -n -t string -s "$TFONT"
+# No shadow around dock windows: the dock (Plank) uses a tall, mostly
+# transparent window, and its shadow showed as a line across the screen.
+q -c xfwm4 -p /general/show_dock_shadow -n -t bool -s false
 q -c xfce4-notifyd -p /theme            -n -t string -s "$NOTIFY"
 # GTK 4 / libadwaita apps (like Software) follow these
 gsettings set org.gnome.desktop.interface color-scheme "$SCHEME" 2>/dev/null

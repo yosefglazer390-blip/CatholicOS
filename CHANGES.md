@@ -1,6 +1,7 @@
 # Lumen OS changes
 
 ## Latest
+- Fixed: a faint line across the bottom of the screen in the menu bar & dock layout.
 - New default wallpaper: a glowing stained-glass window with rays of colored light, on the desktop and the login screen.
 
 ## Recently
