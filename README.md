@@ -66,18 +66,29 @@ If a build still comes out over 2 GB, the release splits it into parts with join
 
 ## Updates
 
-**On a computer already running Lumen OS:** open **Lumen Updater** from the menu. It also shows a notification shortly after login when a new build is out. It installs:
-- the newest Lumen apps, prayers, themes and settings from this repository's latest release (the `lumen-update.tar.gz` file), and
-- Debian security and program updates (also installed automatically every day).
+Updates and the ISO are **separate**. You don't need to build an ISO to ship an update.
 
-Updating needs an administrator password, so children's accounts can't change the system. If an administrator has edited one of Lumen's settings files in `/etc` (for example, turning off the family filter), the updater keeps their version and saves the new one beside it as `*.lumen-new`. From a terminal, run `lumen-update check` or `sudo lumen-update apply --system`. Updates come from the repository named in `/etc/lumen/update.conf`.
+| | What it is | When GitHub makes it |
+|---|---|---|
+| **Update** | A small file (~7 MB) with the newest Lumen apps, prayers, themes, settings and package list, published to the rolling [**updates**](../../releases/tag/updates) release | **Automatically, within about a minute of every change** to `config/includes.chroot`, `config/package-lists`, `tools` or `CHANGES.md` |
+| **ISO** | The full installer download | **Only when you ask** (Actions → **Build Lumen OS ISO** → **Run workflow**), plus a weekly rebuild for fresh security fixes (delete the `schedule` lines in `.github/workflows/build-iso.yml` to stop that) |
 
-**The ISO on GitHub** is rebuilt automatically:
-- whenever you push changes to `main` (README and screenshot changes don't trigger it),
-- every Sunday, so new downloads include the latest Debian security fixes, and
-- on demand: open **Actions → Build Lumen OS ISO → Run workflow**.
+The update number is the project's commit count, so every new commit means a higher number. A freshly installed ISO already knows which update it contains and won't download it again.
 
-Each build becomes a new release (`v1.0-buildN`). Its build number is what Lumen Updater compares against.
+**Writing "What's new":** add a `CHANGES.md` whose top section describes the latest changes, for example:
+```markdown
+# Lumen OS changes
+## Update 12
+- New: Divine Mercy Chaplet in Prayers
+- Fixed: the Rosary counter skipped a bead
+```
+Without it, the notes are the recent commit titles.
+
+**On a computer running Lumen OS:** **Lumen Updater** (in the menu) installs the newest update, and Debian security/program updates if ticked. A notification appears shortly after login when an update is waiting. Debian security updates also install automatically every day.
+
+Updating needs an administrator password, so children's accounts can't change the system. If an administrator has edited one of Lumen's settings files in `/etc` (for example, turning off the family filter), the updater keeps their version and saves the new one as `*.lumen-new`.
+
+Computers check `update.json` with an ordinary download rather than the GitHub API, so a whole school behind one internet connection won't hit GitHub's API limits. Settings are in `/etc/lumen/update.conf` (`REPO=`, or `URL=` for a local mirror). From a terminal, run `lumen-update check` or `sudo lumen-update apply --system`.
 
 ## Building the ISO yourself
 

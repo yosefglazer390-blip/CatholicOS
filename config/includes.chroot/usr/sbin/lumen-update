@@ -6,7 +6,10 @@
                                        --system also installs Debian updates
   lumen-update apply --bundle FILE     Install from a downloaded update bundle
 
-Each GitHub release carries lumen-update.tar.gz (+ .sha256). The bundle holds
+Updates live in the rolling "updates" release of the GitHub repository named
+in /etc/lumen/update.conf: update.json says which update number is newest,
+and lumen-update.tar.gz holds it. (Plain downloads, not the GitHub API, so
+a whole school behind one internet connection never hits API limits.) The bundle holds
 every file Lumen adds to the system, a MANIFEST of their checksums and the
 package list. Files under /etc that an administrator has changed are never
 overwritten: the new version is saved next to them as "<file>.lumen-new".
@@ -32,7 +35,7 @@ CACHE_DIR = os.path.join(ROOT, "var/cache/lumen-update")
 BUNDLE = "lumen-update.tar.gz"
 # Packages that belong only to the live USB / installer — never reinstall these
 SKIP_PACKAGES_PREFIX = ("live-", "calamares")
-UA = {"User-Agent": "lumen-update/1.0", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "lumen-update/1.0"}
 
 
 def progress(pct, msg):
@@ -68,10 +71,11 @@ def repo():
     return read_kv(CONF).get("REPO", "yosefglazer390-blip/CatholicOS")
 
 
-def build_from_tag(tag):
-    # tags look like v1.0-build12
-    digits = tag.rsplit("build", 1)[-1]
-    return int(digits) if digits.isdigit() else 0
+def base_url():
+    conf = read_kv(CONF)
+    if conf.get("URL"):                      # optional: a mirror or test server
+        return conf["URL"].rstrip("/")
+    return f"https://github.com/{repo()}/releases/download/updates"
 
 
 def fetch_json(url):
@@ -81,16 +85,19 @@ def fetch_json(url):
 
 
 def latest_release():
-    rel = fetch_json(f"https://api.github.com/repos/{repo()}/releases/latest")
-    assets = {a["name"]: a["browser_download_url"] for a in rel.get("assets", [])}
+    base = base_url()
+    info = fetch_json(f"{base}/update.json")
+    bundle = info.get("bundle", BUNDLE)
     return {
-        "tag": rel.get("tag_name", ""),
-        "build": build_from_tag(rel.get("tag_name", "")),
-        "name": rel.get("name", ""),
-        "notes": rel.get("body", ""),
-        "url": rel.get("html_url", ""),
-        "bundle": assets.get(BUNDLE),
-        "bundle_sha": assets.get(BUNDLE + ".sha256"),
+        "tag": f"update-{info.get('build', 0)}",
+        "build": int(info.get("build", 0)),
+        "name": f"Lumen OS update {info.get('build', 0)}",
+        "notes": info.get("notes", ""),
+        "url": f"https://github.com/{repo()}/releases/tag/updates",
+        "bundle": f"{base}/{bundle}",
+        "sha256": info.get("sha256", ""),
+        "size": info.get("size", 0),
+        "published": info.get("published", ""),
     }
 
 
@@ -146,7 +153,7 @@ def cmd_check(as_json):
         print(json.dumps({"ok": True, "current": cur, "latest": rel["build"],
                           "available": available, **rel}))
     else:
-        print(f"Installed: build {cur}   Latest: build {rel['build']} ({rel['tag']})")
+        print(f"Installed: update {cur}   Newest: update {rel['build']}")
         print("An update is available." if available else "Lumen OS is up to date.")
     return 0 if not available else 10
 
@@ -251,14 +258,10 @@ def cmd_apply(system, bundle_path=None):
             new_build = rel["build"]
             bundle_path = os.path.join(CACHE_DIR, BUNDLE)
             download(rel["bundle"], bundle_path, 5, 30, "Downloading update")
-            if rel["bundle_sha"]:
-                sha_file = bundle_path + ".sha256"
-                download(rel["bundle_sha"], sha_file, 30, 31, "Downloading checksum")
-                expected = open(sha_file).read().split()[0]
-                progress(32, "Checking the download is complete and genuine…")
-                if sha256(bundle_path) != expected:
-                    log("The download was damaged (checksum mismatch). Nothing was changed.")
-                    return 3
+            progress(32, "Checking the download is complete and genuine…")
+            if not rel["sha256"] or sha256(bundle_path) != rel["sha256"]:
+                log("The download was damaged (checksum mismatch). Nothing was changed.")
+                return 3
     if bundle_path:
         with tempfile.TemporaryDirectory(dir=CACHE_DIR) as stage:
             progress(35, "Unpacking…")
@@ -280,7 +283,7 @@ def cmd_apply(system, bundle_path=None):
         apt("autoremove")
     progress(100, "Done!")
     if new_build:
-        log(f"Lumen OS is now at build {new_build}. Log out and back in to see every change.")
+        log(f"Lumen OS is now at update {new_build}. Log out and back in to see every change.")
     return 0
 
 

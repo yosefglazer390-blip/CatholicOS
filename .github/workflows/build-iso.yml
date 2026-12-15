@@ -1,13 +1,13 @@
 name: Build Lumen OS ISO
 
+# The ISO is only rebuilt when you ask (Actions → Build Lumen OS ISO →
+# Run workflow) and once a week so new downloads include the latest Debian
+# security fixes. Everyday changes reach installed computers through the
+# separate "Publish Lumen OS update" workflow instead.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
-  # Weekly rebuild so new downloads include the latest Debian security fixes
   schedule:
-    - cron: "17 9 * * 0"   # Sundays 09:17 UTC
+    - cron: "17 9 * * 0"   # Sundays 09:17 UTC — delete these two lines to stop weekly rebuilds
 
 permissions:
   contents: write
@@ -22,6 +22,14 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # update number = commit count
+
+      - name: Work out version numbers
+        id: ver
+        run: |
+          echo "build=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
 
       - name: Free up disk space on the runner
         run: |
@@ -34,7 +42,7 @@ jobs:
         run: |
           docker run --rm --privileged \
             -v "$PWD":/build -w /build \
-            -e LUMEN_BUILD="${{ github.run_number }}" \
+            -e LUMEN_BUILD="${{ steps.ver.outputs.build }}" \
             -e LUMEN_REPO="${{ github.repository }}" \
             debian:trixie \
             bash -c "apt-get update && apt-get install -y ca-certificates && ./build.sh"
@@ -46,9 +54,6 @@ jobs:
           ISO=lumen-os-1.0-amd64.iso
           test -f "$ISO"
           mkdir -p release
-          # Update bundle for "Lumen Updater" inside the OS
-          sudo apt-get install -y cpio >/dev/null
-          ./tools/make-update-bundle.sh release
           sha256sum "$ISO" > release/SHA256SUMS.txt
           SIZE=$(stat -c %s "$ISO")
           echo "ISO size: $SIZE bytes"
@@ -68,9 +73,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0-build${{ github.run_number }}"
+          TAG="v1.0-${{ steps.ver.outputs.date }}-r${{ github.run_number }}"
+          TITLE="Lumen OS 1.0 (${{ steps.ver.outputs.date }}, update ${{ steps.ver.outputs.build }})"
           {
-            echo "## Lumen OS 1.0 — build ${{ github.run_number }}"
+            echo "## $TITLE"
             echo
             echo "A family-friendly Catholic desktop based on Debian 13, with a Windows 98 look and a Mac OS X look."
             echo
@@ -90,16 +96,16 @@ jobs:
             echo "Check your download against \`SHA256SUMS.txt\`."
             echo
             echo "### Already using Lumen OS?"
-            echo "Open **Lumen Updater** from the menu (or wait for the update notification). No need to reinstall."
+            echo "No need to reinstall: **Lumen Updater** keeps it current from the [updates](../../releases/tag/updates) release."
           } > notes.md
-          gh release create "$TAG" release/* --title "Lumen OS 1.0 (build ${{ github.run_number }})" --notes-file notes.md --latest
+          gh release create "$TAG" release/* --title "$TITLE" --notes-file notes.md --latest
 
-      - name: Remove old releases (keep the newest 3)
+      - name: Remove old ISO releases (keep the newest 3)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release list --limit 100 --exclude-drafts --json tagName,createdAt \
-            --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+            --jq '[.[] | select(.tagName | startswith("v"))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
           while read -r tag; do
             echo "Deleting old release $tag"
             gh release delete "$tag" --yes --cleanup-tag

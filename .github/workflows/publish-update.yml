@@ -1,0 +1,88 @@
+name: Publish Lumen OS update
+
+# Runs on every change to what's inside the OS. Publishes only the small
+# update bundle (no ISO) to the rolling "updates" release, where every
+# installed Lumen OS computer looks for it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/includes.chroot/**"
+      - "config/package-lists/**"
+      - "tools/**"
+      - "CHANGES.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the update number is the commit count
+
+      - name: Build the update bundle
+        id: bundle
+        run: |
+          sudo apt-get install -y cpio >/dev/null
+          BUILD=$(git rev-list --count HEAD)
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          LUMEN_BUILD=$BUILD LUMEN_REPO="${{ github.repository }}" ./tools/stamp-version.sh
+          ./tools/make-update-bundle.sh out
+
+      - name: Write update.json and notes
+        run: |
+          BUILD=${{ steps.bundle.outputs.build }}
+          SHA=$(cut -d' ' -f1 out/lumen-update.tar.gz.sha256)
+          SIZE=$(stat -c %s out/lumen-update.tar.gz)
+          # What's new: the top section of CHANGES.md if present, else recent commit titles
+          if [ -f CHANGES.md ]; then
+            awk 'NR==1 && /^#/ {next} /^## / && seen++ {exit} {print}' CHANGES.md > notes.txt
+          else
+            git log -8 --format='- %s' -- config tools > notes.txt
+          fi
+          python3 - "$BUILD" "$SHA" "$SIZE" <<'PY'
+          import json, sys, datetime
+          build, sha, size = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+          json.dump({
+              "build": build,
+              "bundle": "lumen-update.tar.gz",
+              "sha256": sha,
+              "size": size,
+              "published": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "notes": open("notes.txt").read().strip(),
+          }, open("out/update.json", "w"), indent=2)
+          PY
+          cat out/update.json
+          {
+            echo "## Lumen OS updates — latest is update $BUILD"
+            echo
+            echo "Installed Lumen OS computers download these files automatically (Lumen Updater)."
+            echo "To install Lumen OS fresh, download the ISO from the newest **Lumen OS 1.0** release instead."
+            echo
+            echo "### What's new"
+            cat notes.txt
+          } > release-notes.md
+
+      - name: Publish to the "updates" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view updates >/dev/null 2>&1; then
+            gh release create updates --title "Lumen OS updates" \
+              --notes "In-OS updates for Lumen OS." --latest=false
+          fi
+          # Upload the bundle first, then update.json, so computers never see
+          # a new version number before its files are in place.
+          gh release upload updates out/lumen-update.tar.gz out/lumen-update.tar.gz.sha256 --clobber
+          gh release upload updates out/update.json --clobber
+          gh release edit updates --notes-file release-notes.md --latest=false
+          echo "### Published update ${{ steps.bundle.outputs.build }}" >> "$GITHUB_STEP_SUMMARY"

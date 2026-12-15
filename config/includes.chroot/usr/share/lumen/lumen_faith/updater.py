@@ -88,18 +88,18 @@ class UpdaterWindow(Gtk.ApplicationWindow):
         if not info.get("ok"):
             self.status.set_text("Couldn't reach the update server.")
             self.detail.set_text("Check that you're connected to the internet, then press Check again.\n"
-                                 f"(Installed: build {cur})")
+                                 f"(Installed: update {cur})")
             self.notes.set_text("")
             self.update_btn.set_label("Install Debian updates")
             self.update_btn.set_sensitive(True)
             return False
         if info.get("available"):
-            self.status.set_text(f"✨ A new version of Lumen OS is ready: build {info['latest']}")
+            self.status.set_text(f"✨ A new Lumen OS update is ready: update {info['latest']}")
             self.update_btn.set_label("Update now")
         else:
             self.status.set_text("✔ Lumen OS is up to date.")
             self.update_btn.set_label("Install Debian updates")
-        self.detail.set_text(f"Installed: build {cur}     Newest on GitHub: build {info.get('latest', '?')}")
+        self.detail.set_text(f"Installed: update {cur}     Newest: update {info.get('latest', '?')}")
         self.notes.set_text(clean_notes(info.get("notes", "")) or "No release notes.")
         self.update_btn.set_sensitive(True)
         return False
@@ -181,7 +181,7 @@ def notify():
         return 0
     r = subprocess.run(["notify-send", "--app-name=Lumen Updater", "--icon=lumen-updater",
                         "--action=open=Update now", "--wait",
-                        f"Lumen OS build {info['latest']} is available",
+                        f"Lumen OS update {info['latest']} is available",
                         "New prayers, fixes and improvements are ready to install."],
                        capture_output=True, text=True)
     if r.stdout.strip() == "open":
