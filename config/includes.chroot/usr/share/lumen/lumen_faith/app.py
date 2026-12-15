@@ -21,6 +21,9 @@ CONFIG_FILE = os.path.join(GLib.get_user_config_dir(), "lumen", "faith.json")
 # ------------------------------------------------------------------ looks
 # Layout/sizing shared by every look; colors and shapes come from LOOKS.
 BASE_CSS = """
+.pad-28 { padding: 28px; }
+.pad-26 { padding: 26px; }
+.pad-24 { padding: 24px; }
 .sidebar-list row { padding: 12px 16px; font-size: 15px; }
 .title { font-size: 24px; font-weight: bold; }
 .subtitle { font-size: 14px; }
@@ -122,14 +125,26 @@ def scrolled(child):
     sw = Gtk.ScrolledWindow()
     sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     sw.add(child)
+    # The viewport GTK inserts must paint the page color itself; otherwise
+    # some displays show black around the page.
+    vp = sw.get_child()
+    if isinstance(vp, Gtk.Viewport):
+        vp.get_style_context().add_class("page")
     return sw
+
+
+def pad(widget, n=28):
+    """Inner padding that is painted with the page color (unlike border_width,
+    which some GTK versions leave unpainted, showing black)."""
+    ctx = widget.get_style_context()
+    ctx.add_class("page")
+    ctx.add_class(f"pad-{n}")
+    return widget
 
 
 def page_box():
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-    box.get_style_context().add_class("page")
-    box.set_border_width(28)
-    return box
+    return pad(box)
 
 
 def load_config():
@@ -210,7 +225,7 @@ class CalendarPage(Gtk.Box):
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=24)
         self.app = app
-        self.set_border_width(28)
+        pad(self)
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         left.pack_start(label("Liturgical Calendar", "title"), False, False, 0)
         left.pack_start(label("Pick any day to see the season, color and feast.", "subtitle"), False, False, 0)
@@ -323,7 +338,7 @@ class PrayersPage(Gtk.Paned):
 class RosaryPage(Gtk.Box):
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        self.set_border_width(28)
+        pad(self)
         top = Gtk.Box(spacing=12)
         top.pack_start(label("The Holy Rosary", "title"), False, False, 0)
         self.combo = Gtk.ComboBoxText()
@@ -408,7 +423,7 @@ class RosaryPage(Gtk.Box):
 class VersesPage(Gtk.Box):
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        self.set_border_width(28)
+        pad(self)
         self.pack_start(label("Bible Verses", "title"), False, False, 0)
         bar = Gtk.Box(spacing=10)
         self.combo = Gtk.ComboBoxText()
@@ -489,7 +504,7 @@ class JournalPage(Gtk.Box):
 
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        self.set_border_width(28)
+        pad(self)
         self.pack_start(label("My Prayer Journal", "title"), False, False, 0)
         self.pack_start(label("Write down who you're praying for, what you're thankful for, "
                               "or what's on your heart. Your journal stays on this computer.",
@@ -581,7 +596,7 @@ class SettingsPage(Gtk.Box):
     def __init__(self, app):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.app = app
-        self.set_border_width(28)
+        pad(self)
         self.pack_start(label("Settings", "title"), False, False, 0)
         c = card("Calendar region")
         c.pack_start(label("Some feasts move to Sunday in the United States (Epiphany, "
@@ -647,6 +662,7 @@ class FaithWindow(Gtk.ApplicationWindow):
         side.connect("row-selected", lambda _lb, r: r and self.stack.set_visible_child_name(r.key))
         side.set_size_request(220, -1)
         box = Gtk.Box()
+        box.get_style_context().add_class("page")   # paint our own background everywhere
         box.pack_start(side, False, False, 0)
         box.pack_start(self.stack, True, True, 0)
         self.add(box)

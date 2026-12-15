@@ -1,0 +1,46 @@
+#!/bin/bash
+# lumen-effects — Lumen's visual effects.
+#   lumen-effects full   animations, rounded corners, blur, soft shadows (picom)
+#   lumen-effects fast   lighter effects for older or VM graphics (xfwm4)
+#   lumen-effects auto   pick for this computer (the default)
+#   lumen-effects        re-apply the saved choice (run at login)
+CONF="$HOME/.config/lumen"; mkdir -p "$CONF"
+CHOICE="${1:-$(cat "$CONF/effects" 2>/dev/null || echo auto)}"
+case "$CHOICE" in full|fast|auto) echo "$CHOICE" > "$CONF/effects" ;; *) echo "usage: lumen-effects full|fast|auto" >&2; exit 2 ;; esac
+
+q() { xfconf-query "$@" >/dev/null 2>&1; }
+
+has_fast_gpu() {
+  command -v picom >/dev/null || return 1
+  command -v glxinfo >/dev/null || return 0          # can't tell: try, picom will fall back
+  local info; info=$(timeout 5 glxinfo -B 2>/dev/null) || return 1
+  echo "$info" | grep -qi "Accelerated: yes" || return 1
+  echo "$info" | grep -qiE "llvmpipe|softpipe|swrast|SVGA3D|VirtualBox|VMware" && return 1
+  return 0
+}
+
+MODE=$CHOICE
+[ "$MODE" = auto ] && { has_fast_gpu && MODE=full || MODE=fast; }
+
+fast() {
+  pkill -x picom 2>/dev/null
+  q -c xfwm4 -p /general/use_compositing -n -t bool -s true
+  q -c xfwm4 -p /general/show_dock_shadow -n -t bool -s false
+  echo "Effects: fast"
+}
+
+if [ "$MODE" = full ]; then
+  PCONF="$CONF/picom.conf"; [ -f "$PCONF" ] || PCONF=/usr/share/lumen/picom.conf
+  q -c xfwm4 -p /general/use_compositing -n -t bool -s false
+  pkill -x picom 2>/dev/null; sleep 0.5
+  setsid picom --config "$PCONF" >"$CONF/picom.log" 2>&1 < /dev/null &
+  sleep 3
+  if pgrep -x picom >/dev/null; then
+    echo "Effects: full"
+  else
+    echo "picom could not start; using fast effects (see $CONF/picom.log)" >&2
+    fast
+  fi
+else
+  fast
+fi

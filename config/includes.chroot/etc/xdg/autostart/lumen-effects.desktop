@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen visual effects
+Exec=sh -c "sleep 2; exec lumen-effects"
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

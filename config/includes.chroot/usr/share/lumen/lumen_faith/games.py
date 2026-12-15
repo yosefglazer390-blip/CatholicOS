@@ -12,7 +12,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import games_data as D  # noqa: E402
-from .app import card, css_for, label  # noqa: E402
+from .app import card, css_for, label, pad  # noqa: E402
 
 DATA_DIR = os.path.join(GLib.get_user_data_dir(), "lumen-games")
 STATE = os.path.join(DATA_DIR, "progress.json")
@@ -96,7 +96,7 @@ class GamePage(Gtk.Box):
     def __init__(self, win):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.win = win
-        self.set_border_width(24)
+        pad(self, 24)
         top = Gtk.Box(spacing=12)
         top.pack_start(big_button("◀  All games", win.go_home, "level"), False, False, 0)
         self.title_lbl = label(self.title, "games-title", wrap=False)
@@ -574,18 +574,19 @@ class GamesWindow(Gtk.ApplicationWindow):
         self.set_icon_name("lumen-games")
         self.state = load_state()
         self.level = self.state.get("level", 1)
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.pages = {"quiz": QuizPage(self), "memory": MemoryPage(self), "math": MathPage(self),
                       "words": WordsPage(self), "order": OrderPage(self), "more": MorePage(self)}
         self.stack.add_named(self.build_home(), "home")
         for k, p in self.pages.items():
             self.stack.add_named(p, k)
+        self.stack.get_style_context().add_class("page")
         self.add(self.stack)
         self.show_all()
 
     def build_home(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        box.set_border_width(26)
+        pad(box, 26)
         top = Gtk.Box(spacing=12)
         top.pack_start(label("🎮  Learning Games", "games-title", wrap=False), False, False, 0)
         self.home_stars = label("", "stars", wrap=False)

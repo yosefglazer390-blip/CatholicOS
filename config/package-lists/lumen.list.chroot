@@ -32,6 +32,8 @@ orca
 light-locker
 
 # ---- Look and feel (Lumen theme, frames and wallpaper are bundled)
+picom
+mesa-utils
 papirus-icon-theme
 adwaita-icon-theme
 x11-xserver-utils

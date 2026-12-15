@@ -1,6 +1,11 @@
 # Lumen OS changes
 
 ## Latest
+- **Visual effects**: smooth window animations, rounded corners, frosted-glass widgets and soft shadows. Choose Automatic, Full or Fast in Welcome to Lumen. Older computers and VMs get Fast automatically.
+- **New boot screen**: the Lumen medallion on deep navy.
+- Fixed: a black band around pages in Welcome to Lumen and Learning Games on some screens.
+
+## Earlier this week
 - **Desktop widgets**: Verse of the Day, Today in the Church (with a countdown to the next big feast), and Today's Rosary. Drag to move, right-click to hide, or pick them in **Desktop Widgets**.
 - **New Lumen icons** everywhere: stained-glass tiles with Catholic touches (Bible, crossed keys, dove, ichthys, church Home folder) for apps, folders and drives.
 - The installer is now called **Install Lumen OS**.

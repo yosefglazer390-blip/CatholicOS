@@ -116,6 +116,7 @@ class WelcomeWindow(Gtk.ApplicationWindow):
         self.mode = self.current_layout()
         self.shade = self.current_shade()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer.get_style_context().add_class("page")
         self.dots = Gtk.Box(spacing=24, halign=Gtk.Align.CENTER)
         self.dots.set_margin_top(16)
         self.dot_labels = []
@@ -124,7 +125,7 @@ class WelcomeWindow(Gtk.ApplicationWindow):
             self.dot_labels.append(lbl)
             self.dots.pack_start(lbl, False, False, 0)
         outer.pack_start(self.dots, False, False, 0)
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         for i, builder in enumerate([self.page_layout, self.page_where, self.page_safety, self.page_done]):
             self.stack.add_named(builder(), str(i))
         outer.pack_start(self.stack, True, True, 0)
@@ -192,11 +193,43 @@ class WelcomeWindow(Gtk.ApplicationWindow):
             self.shade_btns[key] = b
             shade_row.pack_start(b, False, False, 0)
         box.pack_start(shade_row, False, False, 0)
+        fx_row = Gtk.Box(spacing=12)
+        fx_row.pack_start(label("Effects:", "big", wrap=False), False, False, 0)
+        self.fx_btns = {}
+        for key, text in (("auto", "Automatic"), ("full", "✨  Full"), ("fast", "⚡  Fast")):
+            b = button(text, lambda k=key: self.choose_effects(k))
+            self.fx_btns[key] = b
+            fx_row.pack_start(b, False, False, 0)
+        fx_row.pack_start(label("Full adds animations, rounded corners and frosted glass. "
+                                "Fast is best for older computers.", "subtitle"), False, False, 6)
+        box.pack_start(fx_row, False, False, 0)
         self.layout_status = label("", "thought")
         box.pack_start(self.layout_status, False, False, 0)
         self.choose(self.mode, apply=False)
         self.mark_shade()
+        self.mark_effects(self.current_effects())
         return scrolled(box)
+
+    def current_effects(self):
+        try:
+            with open(os.path.join(STATE_DIR, "effects")) as f:
+                return f.read().strip() or "auto"
+        except OSError:
+            return "auto"
+
+    def mark_effects(self, choice):
+        for k, b in self.fx_btns.items():
+            ctx = b.get_style_context()
+            (ctx.add_class if k == choice else ctx.remove_class)("suggested-action")
+
+    def choose_effects(self, choice):
+        self.mark_effects(choice)
+        try:
+            subprocess.Popen(["lumen-effects", choice])
+            names = {"auto": "chosen automatically for this computer", "full": "full", "fast": "fast"}
+            self.layout_status.set_text(f"✔ Effects are now {names[choice]}.")
+        except OSError:
+            self.layout_status.set_text("Effects tool not found (only works inside Lumen OS).")
 
     def mark_shade(self):
         for k, b in self.shade_btns.items():

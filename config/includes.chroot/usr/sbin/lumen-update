@@ -239,7 +239,8 @@ def post_install():
                 ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/hicolor")],
                 ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/Lumen")],
                 ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/Lumen-Dark")],
-                ["update-desktop-database", "-q", os.path.join(ROOT, "usr/share/applications")]):
+                ["update-desktop-database", "-q", os.path.join(ROOT, "usr/share/applications")],
+                ["sh", os.path.join(ROOT, "usr/share/lumen/post-update.sh")]):
         subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

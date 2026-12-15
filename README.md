@@ -37,6 +37,7 @@ Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children 
    - **Taskbar (like Windows)**, the default: a navy taskbar along the bottom with a gold **Start** menu, and window buttons on the top right.
    - **Menu bar & dock (like a Mac)**: a navy menu bar on top, a navy-glass dock with a gold edge at the bottom, and window buttons on the top left.
    - **☀ Light or 🌙 Dark** for either layout.
+   - **Effects**: Automatic, ✨ Full, or ⚡ Fast for older computers.
    Each look also sets matching keyboard shortcuts. Switch any time from the menu (Welcome to Lumen) or a terminal (`lumen-layout windows` or `lumen-layout mac`).
 2. **Where's my…?:** a side-by-side table (Windows → Mac → Lumen) for File Explorer/Finder, Word/Pages, Task Manager, screenshots, and more.
 3. **Family safety** overview.
@@ -50,6 +51,8 @@ Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children 
 | Wallpaper | **Stained-glass window** with rays of colored light (default, light and dark) | `usr/share/backgrounds/lumen/lumen-stained-glass.jpg` |
 | Extra wallpapers | Lighter and darker drawn variants, selectable in Desktop settings | `themes-src/make_wallpaper.py` |
 | Dock | Navy glass with a gold edge (original) | `usr/share/plank/themes/Lumen` |
+| Visual effects | **Full**: smooth open/close animations, rounded window corners, frosted-glass blur behind widgets and notifications, soft shadows (picom 12). **Fast**: lighter effects from Xfce's own window manager. **Automatic** picks Fast on computers or VMs without real graphics acceleration. If picom ever fails to start, Lumen falls back to Fast. | `usr/share/lumen/picom.conf`, `usr/bin/lumen-effects` (`lumen-effects full|fast|auto`) |
+| Boot screen | Gold medallion with the cross on deep navy, with a spinner | `usr/share/plymouth/themes/lumen` (set up by `usr/share/lumen/post-update.sh`) |
 | Icons | **Lumen** / **Lumen-Dark** icon themes: 32 designed stained-glass icons (Bible document viewer, globe browser, crossed-keys settings, church Home folder, ichthys hard drive…), plus drawn icons for the rest, falling back to Papirus | `themes-src/icons/lumen-icon-sheet.jpg` (sliced by `slice_icon_sheet.py`) and `make_icons.py` |
 | Desktop widgets | Verse of the Day, Today in the Church (season, feast, holy days, countdown to the next big feast), and Today's Rosary | `usr/share/lumen/lumen_faith/widgets.py` |
 
