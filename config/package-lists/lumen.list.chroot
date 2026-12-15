@@ -31,13 +31,9 @@ onboard
 orca
 light-locker
 
-# ---- Look and feel (Windows 98 look = Chicago95, Mac OS X look = Cheetah + Lumen-Aqua; both bundled)
-arc-theme
+# ---- Look and feel (Lumen theme, frames and wallpaper are bundled)
 papirus-icon-theme
-elementary-xfce-icon-theme
-dmz-cursor-theme
-gtk2-engines-murrine
-gtk2-engines-pixbuf
+adwaita-icon-theme
 x11-xserver-utils
 # Noto core fonts only (the full set adds ~500 MB of CJK/extra fonts;
 # install fonts-noto-cjk from Software if needed)

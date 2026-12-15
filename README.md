@@ -31,20 +31,25 @@ The Faith menu also has separate shortcuts that open straight to the Rosary, Pra
 Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children who can't read yet. Parents can only install apps on the approved list in `/etc/lumen/installable-apps`.
 
 **Welcome to Lumen**: runs at first login (and is always in the menu).
-1. **Choose your look.** Both looks change the whole desktop, including the Faith app:
-   - **Windows 98 style** (the default): teal desktop, gray 3-D beveled windows with navy title bars, a **Start** button and taskbar along the bottom, and the Chicago95 icons and cursor.
-   - **Mac OS X style**: Aqua glossy blue buttons, pinstripe windows with red/yellow/green gel buttons on the left, a light menu bar at the top, a glass dock that magnifies icons, and a blue Aqua-style wallpaper.
+1. **Choose your layout and colors.** Everything uses Lumen's own **stained-glass look**: deep navy title bars with a thin gold line, warm ivory windows, gold main buttons, and ruby, sapphire and emerald accents. The wallpaper is a stained-glass window with colored light falling across the desktop.
+   - **Taskbar (like Windows)**, the default: a navy taskbar along the bottom with a gold **Start** menu, and window buttons on the top right.
+   - **Menu bar & dock (like a Mac)**: a navy menu bar on top, a navy-glass dock with a gold edge at the bottom, and window buttons on the top left.
+   - **☀ Light or 🌙 Dark** for either layout.
    Each look also sets matching keyboard shortcuts. Switch any time from the menu (Welcome to Lumen) or a terminal (`lumen-layout windows` or `lumen-layout mac`).
 2. **Where's my…?:** a side-by-side table (Windows → Mac → Lumen) for File Explorer/Finder, Word/Pages, Task Manager, screenshots, and more.
 3. **Family safety** overview.
 
-## Themes and credits
-| Look | Widgets | Window borders | Icons / cursor | License |
-|---|---|---|---|---|
-| Windows 98 | [Chicago95](https://github.com/grassmunk/Chicago95) | Chicago95 | Chicago95 / Chicago95 Black | GPL-3.0+ / MIT |
-| Mac OS X | [Mac OS X Cheetah](https://github.com/B00merang-Project/Mac-OS-X-Cheetah) by B00merang | **Lumen-Aqua** (drawn for Lumen) | elementary-xfce / DMZ Black | GPL-3.0 |
+## The Lumen look
 
-These are retro-inspired looks, not Microsoft or Apple software. All Windows and Apple logos were removed from the bundled themes and replaced with the Lumen cross. The wallpapers, the Lumen-Aqua window borders and the Lumen-Aqua dock style are original artwork. The theme files are in `config/includes.chroot/usr/share/themes` and `.../icons`, with their license files.
+| Part | What it is | Where it lives |
+|---|---|---|
+| Controls (buttons, menus, lists) | **Lumen** and **Lumen-Dark** GTK themes, made from GNOME's Adwaita sources (LGPL-2.1+) recolored in the stained-glass palette | `themes-src/lumen-gtk` (edit `_colors.scss` / `_lumen.scss`, then run `tools/build-theme.sh`) |
+| Window frames | Navy title bar, gold line, ruby close button (original) | `themes-src/make_xfwm.py` |
+| Wallpapers | Stained-glass window with falling light, light and dark (original) | `themes-src/make_wallpaper.py` |
+| Dock | Navy glass with a gold edge (original) | `usr/share/plank/themes/Lumen` |
+| Icons | Papirus / Papirus-Dark | Debian package |
+
+Computers that had the old Windows 98 or Mac OS X look switch to the new look automatically after updating (at their next login).
 
 ## Made for switchers
 - **Windows-style by default.** The ⊞/⌘ key opens the Start menu. Win+E opens Files, Win+L locks, Win+D shows the desktop, Ctrl+Shift+Esc opens Task Manager, Win+Shift+S takes a screenshot, and Win+arrows snap windows.
@@ -135,9 +140,10 @@ config/hooks/normal/9000-lumen-setup...   branding, wallpaper, Firefox policies,
 config/includes.chroot/                   files copied into the OS as-is
   usr/share/lumen/lumen_faith/            the Python/GTK apps (app.py, welcome.py, liturgy.py, …)
   usr/bin/lumen-faith | lumen-welcome     app launchers
-  usr/bin/lumen-layout                    switches Windows 98 ⇄ Mac OS X look (run: lumen-layout mac)
-  usr/share/themes, usr/share/icons       Chicago95, Mac OS X Cheetah, Lumen-Aqua
-  usr/share/plank/themes/Lumen-Aqua       glassy dock style
+  usr/bin/lumen-layout                    switches layout and colors (run: lumen-layout mac dark)
+  usr/share/themes                        Lumen and Lumen-Dark (built from themes-src/)
+  usr/share/plank/themes/Lumen            dock style
+themes-src/                               theme sources and artwork generators
   etc/xdg/xfce4/...                       default theme, panel, shortcuts
   etc/NetworkManager/conf.d/...           family DNS filter
   usr/lib/firefox-esr/distribution/...    Firefox policies
@@ -149,8 +155,9 @@ config/includes.chroot/                   files copied into the OS as-is
 - **Add verses:** edit `verses.py` (reference, topic, text, kid-friendly thought).
 - **Add prayers:** edit `prayers.py`.
 - **Add local feasts** (your parish patron, for example): add them to `FIXED` in `liturgy.py`.
-- **Change the default look:** Windows 98 is the default. To start everyone in Mac OS X style, put `mac` in `etc/skel/.config/lumen/layout` and the Mac theme names in `etc/xdg/xfce4/xfconf/xfce-perchannel-xml/` (see `lumen-layout` for the values).
-- **Faith app look:** the app follows the desktop by default. In Settings → App look you can also pick Classic, Aqua or the original Lumen cream and gold.
+- **Change the default layout or colors:** put `mac` in `etc/skel/.config/lumen/layout` and/or `dark` in `etc/skel/.config/lumen/shade`.
+- **Change the colors:** edit `themes-src/lumen-gtk/_colors.scss` and `_lumen.scss`, then run `tools/build-theme.sh` (needs `sassc` and `python3-cairo`).
+- **Faith app look:** follows the desktop's light/dark choice by default. Settings → App look can force Light or Dark.
 
 ## Notes
 - Prayers are traditional public-domain English texts. Bible verses are from the public-domain Douay-Rheims (Challoner) translation; Psalm numbers in [brackets] match modern Bibles.

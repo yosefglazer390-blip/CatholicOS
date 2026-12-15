@@ -1,13 +1,15 @@
 #!/bin/bash
 # lumen-layout — switch the Lumen OS desktop between familiar layouts.
-#   lumen-layout windows   Classic Windows 98 look: gray 3-D windows, teal desktop,
-#                          Start button and taskbar along the bottom
-#   lumen-layout mac       Mac OS X "Aqua" look: pinstripes, gel buttons, menu bar
-#                          at the top and a magnifying dock at the bottom
+#   lumen-layout windows [light|dark]   Taskbar along the bottom with a Start menu
+#   lumen-layout mac     [light|dark]   Menu bar at the top and a dock at the bottom
+# Both use Lumen's own stained-glass look (navy, ivory and gold), light or dark.
 # Runs inside the user's XFCE session; safe to run again at any time.
 set -u
 MODE="${1:-windows}"
-case "$MODE" in windows|mac) ;; *) echo "usage: lumen-layout windows|mac" >&2; exit 2 ;; esac
+case "$MODE" in taskbar) MODE=windows ;; dock) MODE=mac ;; esac
+case "$MODE" in windows|mac) ;; *) echo "usage: lumen-layout windows|mac [light|dark]" >&2; exit 2 ;; esac
+SHADE="${2:-$(cat "$HOME/.config/lumen/shade" 2>/dev/null || echo light)}"
+case "$SHADE" in light|dark) ;; *) SHADE=light ;; esac
 
 q() { xfconf-query "$@" >/dev/null 2>&1; }
 PANEL=(-c xfce4-panel)
@@ -43,7 +45,7 @@ q "${PANEL[@]}" -p /configver -n -t int -s 2
 q "${PANEL[@]}" -p /panels -n -a -t int -s 1
 
 if [ "$MODE" = windows ]; then
-  panel_common 1 "p=10;x=0;y=0" 30
+  panel_common 1 "p=10;x=0;y=0" 36
   plugin 1 whiskermenu
   plugin 2 tasklist;   popt 2 show-labels bool true; popt 2 flat-buttons bool true
   plugin 3 separator;  popt 3 expand bool true; popt 3 style uint 0
@@ -69,11 +71,7 @@ EOF
   rm -f "$CONF/autostart/plank.desktop"
   pkill -x plank 2>/dev/null
 else
-  panel_common 1 "p=6;x=0;y=0" 24
-  # Light, slightly translucent menu bar
-  q "${PANEL[@]}" -p /panels/panel-1/background-style -n -t uint -s 1
-  q "${PANEL[@]}" -p /panels/panel-1/background-rgba -n -a \
-      -t double -s 0.97 -t double -s 0.97 -t double -s 0.98 -t double -s 0.92
+  panel_common 1 "p=6;x=0;y=0" 28
   plugin 1 whiskermenu
   plugin 2 windowmenu; popt 2 style uint 1
   plugin 3 separator;  popt 3 expand bool true; popt 3 style uint 0
@@ -103,9 +101,9 @@ EOF
   cp /usr/share/applications/plank.desktop "$CONF/autostart/plank.desktop" 2>/dev/null || \
     printf '[Desktop Entry]\nType=Application\nName=Plank\nExec=plank\n' > "$CONF/autostart/plank.desktop"
   P=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/
-  gsettings set $P theme 'Lumen-Aqua'       2>/dev/null
+  gsettings set $P theme 'Lumen'       2>/dev/null
   gsettings set $P zoom-enabled true        2>/dev/null
-  gsettings set $P zoom-percent 175         2>/dev/null
+  gsettings set $P zoom-percent 150         2>/dev/null
   gsettings set $P icon-size 48             2>/dev/null
   gsettings set $P hide-mode 'none'         2>/dev/null
   pgrep -x plank >/dev/null || (setsid plank >/dev/null 2>&1 &)
@@ -140,16 +138,15 @@ fi
 
 
 # ---------------------------------------------------------- look & feel
-if [ "$MODE" = windows ]; then
-  GTK=Chicago95; WM=Chicago95; ICONS=Chicago95; CURSOR=Chicago95_Cursor_Black
-  FONT="Liberation Sans 9"; TFONT="Liberation Sans Bold 9"; NOTIFY=Chicago95
-  WALL=/usr/share/backgrounds/lumen/lumen-classic.png
+# Lumen's own stained-glass look; the layout only changes where things are.
+if [ "$SHADE" = dark ]; then
+  GTK=Lumen-Dark; ICONS=Papirus-Dark; SCHEME=prefer-dark
+  WALL=/usr/share/backgrounds/lumen/lumen-glass-dark.png
 else
-  GTK=Mac-OS-X-Cheetah; WM=Lumen-Aqua; CURSOR=DMZ-Black
-  ICONS=elementary-xfce; [ -d /usr/share/icons/$ICONS ] || ICONS=Papirus
-  FONT="Noto Sans 10"; TFONT="Noto Sans Bold 10"; NOTIFY=Default
-  WALL=/usr/share/backgrounds/lumen/lumen-aqua.png
+  GTK=Lumen; ICONS=Papirus; SCHEME=default
+  WALL=/usr/share/backgrounds/lumen/lumen-glass-light.png
 fi
+WM=Lumen; CURSOR=Adwaita; FONT="Noto Sans 10"; TFONT="Noto Sans Bold 10"; NOTIFY=$GTK
 q -c xsettings -p /Net/ThemeName        -n -t string -s "$GTK"
 q -c xsettings -p /Net/IconThemeName    -n -t string -s "$ICONS"
 q -c xsettings -p /Gtk/CursorThemeName  -n -t string -s "$CURSOR"
@@ -157,6 +154,10 @@ q -c xsettings -p /Gtk/FontName         -n -t string -s "$FONT"
 q -c xfwm4 -p /general/theme            -n -t string -s "$WM"
 q -c xfwm4 -p /general/title_font       -n -t string -s "$TFONT"
 q -c xfce4-notifyd -p /theme            -n -t string -s "$NOTIFY"
+# GTK 4 / libadwaita apps (like Software) follow these
+gsettings set org.gnome.desktop.interface color-scheme "$SCHEME" 2>/dev/null
+gsettings set org.gnome.desktop.interface gtk-theme "$GTK" 2>/dev/null
+gsettings set org.gnome.desktop.interface icon-theme "$ICONS" 2>/dev/null
 
 # Wallpaper on every monitor and workspace xfdesktop knows about,
 # plus the monitors connected right now.
@@ -170,6 +171,7 @@ for p in $props; do
 done
 
 echo "$MODE" > "$CONF/lumen/layout"
+echo "$SHADE" > "$CONF/lumen/shade"
 xfce4-panel -r >/dev/null 2>&1 || (setsid xfce4-panel >/dev/null 2>&1 &)
 xfdesktop --reload >/dev/null 2>&1 || true
 exit 0

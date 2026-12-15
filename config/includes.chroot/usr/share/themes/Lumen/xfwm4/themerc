@@ -1,0 +1,17 @@
+# Lumen — xfwm4 theme for Lumen OS (original artwork, CC0)
+button_offset=6
+button_spacing=0
+full_width_title=true
+title_alignment=center
+title_vertical_offset_active=-1
+title_vertical_offset_inactive=-1
+title_shadow_active=false
+title_shadow_inactive=false
+active_text_color=#f3ead2
+inactive_text_color=#9aa3bd
+show_app_icon=true
+shadow_delta_height=4
+shadow_delta_width=0
+shadow_delta_x=0
+shadow_delta_y=-2
+shadow_opacity=40

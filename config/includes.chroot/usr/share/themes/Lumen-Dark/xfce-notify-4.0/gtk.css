@@ -1,0 +1,5 @@
+#XfceNotifyWindow { background-color: #121a33; border: 1px solid #c9962c; border-radius: 10px; }
+#XfceNotifyWindow label { color: #f3ead2; }
+#XfceNotifyWindow label#summary { font-weight: bold; }
+#XfceNotifyWindow button { color: #2a1c00; background-image: none; background-color: #d9a63e; border: none; border-radius: 6px; }
+#XfceNotifyWindow progressbar progress { background-color: #d9a63e; }

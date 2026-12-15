@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Lumen-Dark
+Comment=Lumen OS stained-glass theme (dark)
+
+[X-GNOME-Metatheme]
+GtkTheme=Lumen-Dark
+MetacityTheme=Lumen-Dark
+IconTheme=Papirus-Dark

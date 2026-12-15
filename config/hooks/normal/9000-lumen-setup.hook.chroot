@@ -17,9 +17,9 @@ echo "Lumen OS \\n \\l" > /etc/issue
 # which Debian 13 no longer creates.
 mkdir -p /usr/share/images/desktop-base
 update-alternatives --install /usr/share/images/desktop-base/desktop-background \
-  desktop-background /usr/share/backgrounds/lumen/lumen-classic.png 100
-update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-classic.png
-ln -sf /usr/share/backgrounds/lumen/lumen-classic.png /usr/share/images/desktop-base/default
+  desktop-background /usr/share/backgrounds/lumen/lumen-glass-light.png 100
+update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-glass-light.png
+ln -sf /usr/share/backgrounds/lumen/lumen-glass-light.png /usr/share/images/desktop-base/default
 
 # Firefox reads policies from either place depending on version
 mkdir -p /etc/firefox-esr/policies /etc/firefox/policies
@@ -32,7 +32,7 @@ flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.f
 # Gentle boot splash
 plymouth-set-default-theme spinner 2>/dev/null || true
 
-for t in hicolor Chicago95; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
+for t in hicolor Papirus Papirus-Dark; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
 update-desktop-database -q || true
 
 # Trim leftovers to keep the ISO small

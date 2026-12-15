@@ -1,4 +1,5 @@
 """Welcome to Lumen — first-login guide for people coming from Windows or Mac."""
+import math
 import os
 import subprocess
 import sys
@@ -15,11 +16,11 @@ DONE_FLAG = os.path.join(STATE_DIR, "welcome-done")
 LAYOUT_FILE = os.path.join(STATE_DIR, "layout")
 
 EXTRA_CSS = b"""
-.choice { background-color: #ffffff; padding: 16px; border: 3px solid #d0d0d0; }
-.choice.selected { border-color: #2a6bd4; background-color: #eef4ff; }
-.step-dot { color: #6f6f6f; font-size: 14px; }
-.step-dot.on { color: #000000; font-weight: bold; }
-.table-head { font-weight: bold; color: #8a6d1e; font-size: 13px; }
+.choice { padding: 16px; border: 3px solid rgba(128,128,128,0.35); border-radius: 14px; }
+.choice.selected { border-color: #d9a63e; background-color: rgba(217,166,62,0.12); }
+.step-dot { opacity: 0.55; font-size: 14px; }
+.step-dot.on { opacity: 1; font-weight: bold; }
+.table-head { font-weight: bold; color: #b8861f; font-size: 13px; }
 .table-cell { font-size: 15px; }
 """
 
@@ -46,80 +47,74 @@ WHERE_IS = [
 
 
 class LayoutPreview(Gtk.DrawingArea):
-    def __init__(self, mode):
+    """Small picture of a layout in Lumen's stained-glass style."""
+
+    def __init__(self, mode, shade_ref):
         super().__init__()
         self.mode = mode
+        self.shade_ref = shade_ref          # callable returning "light" / "dark"
         self.set_size_request(300, 180)
         self.connect("draw", self.draw)
 
     def draw(self, w, cr):
-        W, H = w.get_allocated_width(), w.get_allocated_height()
-        if self.mode == "windows":
-            self.draw_classic(cr, W, H)
-        else:
-            self.draw_aqua(cr, W, H)
-
-    @staticmethod
-    def bevel(cr, x, y, w, h, raised=True):
-        light, dark = ((1, 1, 1), (0.5, 0.5, 0.5)) if raised else ((0.5, 0.5, 0.5), (1, 1, 1))
-        cr.set_source_rgb(0.75, 0.75, 0.75); cr.rectangle(x, y, w, h); cr.fill()
-        cr.set_source_rgb(*light); cr.rectangle(x, y, w, 1); cr.rectangle(x, y, 1, h); cr.fill()
-        cr.set_source_rgb(*dark); cr.rectangle(x, y + h - 1, w, 1); cr.rectangle(x + w - 1, y, 1, h); cr.fill()
-
-    def draw_classic(self, cr, W, H):
-        cr.set_source_rgb(0, 0.5, 0.5); cr.rectangle(0, 0, W, H); cr.fill()          # teal desktop
-        for i, yy in enumerate((14, 52)):                                               # desktop icons
-            cr.set_source_rgb(0.9, 0.9, 0.9); cr.rectangle(14, yy, 18, 14); cr.fill()
-            cr.set_source_rgb(1, 1, 1); cr.rectangle(10, yy + 18, 26, 4); cr.fill()
-        x, y, ww, hh = W * 0.22, H * 0.12, W * 0.62, H * 0.6                          # window
-        self.bevel(cr, x, y, ww, hh)
-        g = __import__("cairo").LinearGradient(x, 0, x + ww, 0)
-        g.add_color_stop_rgb(0, 0, 0, 0.5); g.add_color_stop_rgb(1, 0.06, 0.52, 0.82)
-        cr.set_source(g); cr.rectangle(x + 3, y + 3, ww - 6, 14); cr.fill()            # navy title bar
-        for i in range(3):
-            self.bevel(cr, x + ww - 18 - i * 14, y + 5, 12, 10)
-        cr.set_source_rgb(1, 1, 1); cr.rectangle(x + 6, y + 22, ww - 12, hh - 28); cr.fill()
-        self.bevel(cr, 0, H - 24, W, 24)                                                # taskbar
-        self.bevel(cr, 3, H - 21, 54, 18)                                               # Start button
-        cr.set_source_rgb(0.79, 0.64, 0.29); cr.rectangle(8, H - 18, 3, 12); cr.rectangle(5, H - 15, 9, 3); cr.fill()
-        cr.set_source_rgb(0, 0, 0); cr.select_font_face("Sans", 0, 1); cr.set_font_size(11)
-        cr.move_to(19, H - 8); cr.show_text("Start")
-        self.bevel(cr, 62, H - 21, 80, 18, raised=False)
-        self.bevel(cr, W - 58, H - 21, 54, 18, raised=False)
-
-    def draw_aqua(self, cr, W, H):
         import cairo
-        g = cairo.LinearGradient(0, 0, W * 0.3, H)
-        g.add_color_stop_rgb(0, 0.36, 0.64, 0.94); g.add_color_stop_rgb(1, 0.05, 0.2, 0.55)
+        W, H = w.get_allocated_width(), w.get_allocated_height()
+        dark = self.shade_ref() == "dark"
+        navy, gold = (0.07, 0.10, 0.20), (0.85, 0.65, 0.24)
+        g = cairo.LinearGradient(0, 0, 0, H)
+        if dark:
+            g.add_color_stop_rgb(0, 0.09, 0.11, 0.21); g.add_color_stop_rgb(1, 0.03, 0.04, 0.08)
+        else:
+            g.add_color_stop_rgb(0, 0.98, 0.95, 0.88); g.add_color_stop_rgb(1, 0.92, 0.87, 0.78)
         cr.set_source(g); cr.rectangle(0, 0, W, H); cr.fill()
-        cr.set_source_rgba(1, 1, 1, 0.95); cr.rectangle(0, 0, W, 14); cr.fill()      # menu bar
-        cr.set_source_rgb(0.79, 0.64, 0.29); cr.rectangle(11, 3, 2, 8); cr.rectangle(9, 5, 6, 2); cr.fill()
-        x, y, ww, hh = W * 0.2, H * 0.16, W * 0.6, H * 0.56                          # window
-        cr.set_source_rgba(0, 0, 0, 0.25); cr.rectangle(x + 2, y + 4, ww, hh); cr.fill()
-        cr.set_source_rgb(0.93, 0.93, 0.93); cr.rectangle(x, y, ww, hh); cr.fill()
-        for yy in range(int(y), int(y + 16), 2):                                        # pinstripes
-            cr.set_source_rgb(0.85, 0.85, 0.85); cr.rectangle(x, yy, ww, 1); cr.fill()
-        for i, col in enumerate([(0.88, 0.22, 0.2), (0.96, 0.72, 0.12), (0.3, 0.72, 0.22)]):
-            cr.set_source_rgb(*col); cr.arc(x + 10 + i * 12, y + 8, 4.5, 0, 6.283); cr.fill()
-            cr.set_source_rgba(1, 1, 1, 0.7); cr.arc(x + 10 + i * 12, y + 6.5, 2, 0, 6.283); cr.fill()
-        cr.set_source_rgb(1, 1, 1); cr.rectangle(x + 4, y + 18, ww - 8, hh - 22); cr.fill()
-        dw = W * 0.58; dx = (W - dw) / 2                                                # glass dock
-        cr.set_source_rgba(1, 1, 1, 0.45); cr.rectangle(dx, H - 26, dw, 22); cr.fill()
-        cols = [(0.2, 0.5, 0.9), (0.79, 0.64, 0.29), (0.9, 0.45, 0.1), (0.2, 0.6, 0.3),
-                (0.3, 0.55, 0.85), (0.75, 0.2, 0.25), (0.5, 0.5, 0.55)]
-        for i, col in enumerate(cols):
-            r = 9 if i == 3 else 7                                                      # magnified icon
-            cr.set_source_rgb(*col); cr.arc(dx + 14 + i * (dw - 28) / 6, H - 17 - (3 if i == 3 else 0), r, 0, 6.283); cr.fill()
+        # little stained-glass fan at the top
+        top = 16 if self.mode == "mac" else 0
+        cols = [(0.66, 0.12, 0.18), (0.15, 0.30, 0.68), (0.11, 0.50, 0.33), (0.88, 0.66, 0.20), (0.45, 0.20, 0.58)]
+        for i in range(10):
+            a0 = math.radians(40 + i * 10); a1 = a0 + math.radians(10)
+            cr.move_to(W / 2, top)
+            cr.arc(W / 2, top, 46, a0, a1); cr.close_path()
+            cr.set_source_rgba(*cols[i % 5], 0.9); cr.fill_preserve()
+            cr.set_source_rgb(*navy); cr.set_line_width(1.2); cr.stroke()
+        # a window with a navy title bar and gold line
+        x, y, ww, hh = W * 0.2, H * 0.32, W * 0.6, H * 0.42
+        cr.set_source_rgba(0, 0, 0, 0.25); cr.rectangle(x + 2, y + 3, ww, hh); cr.fill()
+        cr.set_source_rgb(*(0.14, 0.16, 0.24) if dark else (1, 0.99, 0.97)); cr.rectangle(x, y, ww, hh); cr.fill()
+        cr.set_source_rgb(*navy); cr.rectangle(x, y, ww, 13); cr.fill()
+        cr.set_source_rgb(*gold); cr.rectangle(x, y + 12, ww, 2); cr.fill()
+        bx = [x + 8, x + 17, x + 26] if self.mode == "mac" else [x + ww - 26, x + ww - 17, x + ww - 8]
+        for i, xx in enumerate(bx):
+            cr.set_source_rgb(*((0.64, 0.13, 0.18) if (i == 0) == (self.mode == "mac") else (0.95, 0.92, 0.82)))
+            cr.arc(xx, y + 6.5, 3, 0, 6.283); cr.fill()
+        if self.mode == "windows":
+            cr.set_source_rgb(*navy); cr.rectangle(0, H - 22, W, 22); cr.fill()
+            cr.set_source_rgb(*gold); cr.arc(14, H - 11, 7, 0, 6.283); cr.fill()
+            cr.set_source_rgb(*navy); cr.rectangle(13, H - 16, 2, 10); cr.rectangle(10, H - 13, 8, 2); cr.fill()
+            cr.set_source_rgb(0.95, 0.92, 0.82); cr.select_font_face("Sans", 0, 1); cr.set_font_size(10)
+            cr.move_to(25, H - 7); cr.show_text("Start")
+            cr.set_source_rgba(0.95, 0.92, 0.82, 0.3)
+            for i in range(3):
+                cr.rectangle(64 + i * 38, H - 17, 32, 12); cr.fill()
+            cr.set_source_rgb(*gold); cr.rectangle(64, H - 5, 32, 2); cr.fill()
+        else:
+            cr.set_source_rgb(*navy); cr.rectangle(0, 0, W, 14); cr.fill()
+            cr.set_source_rgb(*gold); cr.arc(10, 7, 4.5, 0, 6.283); cr.fill()
+            dw = W * 0.55; dx = (W - dw) / 2
+            cr.set_source_rgba(*navy, 0.92); cr.rectangle(dx, H - 26, dw, 22); cr.fill()
+            cr.set_source_rgb(*gold); cr.rectangle(dx, H - 26, dw, 1.5); cr.fill()
+            for i, col in enumerate(cols + [(0.2, 0.5, 0.72), (0.86, 0.66, 0.24)]):
+                cr.set_source_rgb(*col); cr.arc(dx + 13 + i * (dw - 26) / 6, H - 15, 6.5, 0, 6.283); cr.fill()
 
 
 class WelcomeWindow(Gtk.ApplicationWindow):
-    STEPS = ["Choose your look", "Where's my…?", "Family safety", "All set"]
+    STEPS = ["Choose your layout", "Where's my…?", "Family safety", "All set"]
 
     def __init__(self, app):
         super().__init__(application=app, title="Welcome to Lumen")
         self.set_default_size(1000, 720)
         self.set_icon_name("lumen-welcome")
         self.mode = self.current_layout()
+        self.shade = self.current_shade()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.dots = Gtk.Box(spacing=24, halign=Gtk.Align.CENTER)
         self.dots.set_margin_top(16)
@@ -153,27 +148,35 @@ class WelcomeWindow(Gtk.ApplicationWindow):
         except OSError:
             return "windows"
 
+    @staticmethod
+    def current_shade():
+        try:
+            with open(os.path.join(STATE_DIR, "shade")) as f:
+                return f.read().strip() or "light"
+        except OSError:
+            return "light"
+
     # ---------------- pages
     def page_layout(self):
         box = page_box()
         box.pack_start(label("Welcome to Lumen! Let's make it feel like home.", "title"), False, False, 0)
-        box.pack_start(label("Which computer are you used to? Pick a look and Lumen will change the "
-                             "colors, windows, desktop, menus and keyboard shortcuts to match. You can change "
-                             "this anytime from the Start menu → Welcome to Lumen.", "subtitle"), False, False, 0)
+        box.pack_start(label("Which computer are you used to? Pick a layout and Lumen will arrange the "
+                             "desktop, window buttons and keyboard shortcuts to match. You can change this "
+                             "anytime from the menu → Welcome to Lumen.", "subtitle"), False, False, 0)
         row = Gtk.Box(spacing=20, homogeneous=True)
         self.choices = {}
         for mode, title, desc in [
-            ("windows", "Windows 98 style",
-             "The classic look: a teal desktop, gray 3-D windows, a Start button and taskbar along "
-             "the bottom, and close buttons on the top right."),
-            ("mac", "Mac OS X style",
-             "The Aqua look: glossy blue buttons, pinstripes, a menu bar along the top, a magnifying "
-             "dock at the bottom, and red-yellow-green buttons on the top left."),
+            ("windows", "Taskbar  (like Windows)",
+             "A Start menu and taskbar along the bottom, with window buttons on the top right."),
+            ("mac", "Menu bar & dock  (like a Mac)",
+             "A menu bar along the top, an app dock at the bottom, and window buttons on the top left."),
         ]:
             ev = Gtk.EventBox()
             c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             c.get_style_context().add_class("choice")
-            c.pack_start(LayoutPreview(mode), False, False, 0)
+            prev = LayoutPreview(mode, lambda: self.shade)
+            self.previews = getattr(self, "previews", []) + [prev]
+            c.pack_start(prev, False, False, 0)
             c.pack_start(label(title, "big"), False, False, 0)
             c.pack_start(label(desc), False, False, 0)
             ev.add(c)
@@ -181,10 +184,31 @@ class WelcomeWindow(Gtk.ApplicationWindow):
             self.choices[mode] = c
             row.pack_start(ev, True, True, 0)
         box.pack_start(row, False, False, 0)
+        shade_row = Gtk.Box(spacing=12)
+        shade_row.pack_start(label("Colors:", "big", wrap=False), False, False, 0)
+        self.shade_btns = {}
+        for key, text in (("light", "☀  Light"), ("dark", "🌙  Dark")):
+            b = button(text, lambda k=key: self.choose_shade(k))
+            self.shade_btns[key] = b
+            shade_row.pack_start(b, False, False, 0)
+        box.pack_start(shade_row, False, False, 0)
         self.layout_status = label("", "thought")
         box.pack_start(self.layout_status, False, False, 0)
         self.choose(self.mode, apply=False)
+        self.mark_shade()
         return scrolled(box)
+
+    def mark_shade(self):
+        for k, b in self.shade_btns.items():
+            ctx = b.get_style_context()
+            (ctx.add_class if k == self.shade else ctx.remove_class)("suggested-action")
+
+    def choose_shade(self, shade):
+        self.shade = shade
+        self.mark_shade()
+        for p in self.previews:
+            p.queue_draw()
+        self.choose(self.mode)
 
     def choose(self, mode, apply=True):
         self.mode = mode
@@ -193,11 +217,11 @@ class WelcomeWindow(Gtk.ApplicationWindow):
             (ctx.add_class if m == mode else ctx.remove_class)("selected")
         if apply:
             try:
-                subprocess.Popen(["lumen-layout", mode])
-                self.layout_status.set_text("✔ Done! Your desktop now has the "
-                                            f"{'Windows 98' if mode == 'windows' else 'Mac OS X'} look.")
+                subprocess.Popen(["lumen-layout", mode, self.shade])
+                where = "taskbar" if mode == "windows" else "menu bar and dock"
+                self.layout_status.set_text(f"✔ Done! Your desktop now uses the {where} layout, in {self.shade} colors.")
                 app = self.get_application()
-                look = "classic" if mode == "windows" else "aqua"
+                look = "lumen-dark" if self.shade == "dark" else "lumen"
                 app.provider.load_from_data(css_for(look, EXTRA_CSS.decode()))
             except OSError:
                 self.layout_status.set_text("Layout tool not found (only works inside Lumen OS).")

@@ -237,7 +237,6 @@ def post_install():
     progress(90, "Finishing up…")
     for cmd in (["python3", "-m", "compileall", "-q", os.path.join(ROOT, "usr/share/lumen")],
                 ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/hicolor")],
-                ["gtk-update-icon-cache", "-q", "-f", os.path.join(ROOT, "usr/share/icons/Chicago95")],
                 ["update-desktop-database", "-q", os.path.join(ROOT, "usr/share/applications")]):
         subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

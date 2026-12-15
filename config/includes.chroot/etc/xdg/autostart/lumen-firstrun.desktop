@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Lumen first-run setup
-Comment=Applies the chosen Windows 98 or Mac OS X look the first time each person logs in
-Exec=sh -c 'f="$HOME/.config/lumen/applied"; [ -f "$f" ] && exit 0; sleep 4; lumen-layout "$(cat "$HOME/.config/lumen/layout" 2>/dev/null || echo windows)" && touch "$f"'
+Name=Lumen look setup
+Comment=Applies Lumen's look the first time each person logs in, and again after a look update
+Exec=sh -c 'f="$HOME/.config/lumen/applied"; [ "$(cat "$f" 2>/dev/null)" = look-2 ] && exit 0; sleep 4; mkdir -p "$HOME/.config/lumen"; lumen-layout "$(cat "$HOME/.config/lumen/layout" 2>/dev/null || echo windows)" && echo look-2 > "$f"'
 OnlyShowIn=XFCE;
 NoDisplay=true
 X-GNOME-Autostart-enabled=true

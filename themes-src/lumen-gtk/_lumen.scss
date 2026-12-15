@@ -1,0 +1,40 @@
+// Lumen OS additions on top of Adwaita.
+$gold: if($variant == 'light', #d9a63e, #e0ae45);
+$gold_text: #2a1c00;
+$navy: #121a33;
+$panel_text: #f3ead2;
+
+// Main ("suggested") buttons are gold, like light through stained glass
+button.suggested-action {
+  color: $gold_text;
+  border-color: darken($gold, 18%);
+  background-image: linear-gradient(to top, darken($gold, 6%), lighten($gold, 6%));
+  box-shadow: inset 0 1px transparentize(white, 0.6);
+  text-shadow: none; -gtk-icon-shadow: none;
+  label { color: $gold_text; }
+  &:hover { background-image: linear-gradient(to top, $gold, lighten($gold, 12%)); }
+  &:active, &:checked { background-image: none; background-color: darken($gold, 10%); box-shadow: inset 0 2px 3px transparentize(black, 0.75); }
+  &:backdrop { color: transparentize($gold_text, 0.2); background-image: none; background-color: lighten($gold, 8%); }
+  &:disabled { color: transparentize($gold_text, 0.5); background-image: none; background-color: transparentize($gold, 0.5); }
+}
+
+// Focus rings in gold
+*:focus { outline-color: transparentize($gold, 0.2); }
+
+// Xfce panel: deep navy bar with ivory text and gold highlights
+.xfce4-panel.background {
+  background-color: $navy; background-image: none; color: $panel_text;
+  button { color: $panel_text; background-image: none; background-color: transparent; border-color: transparent; box-shadow: none; text-shadow: none; }
+  button:hover { background-color: transparentize($gold, 0.75); }
+  button:checked, button:active { background-color: transparentize($gold, 0.6); color: white; }
+  label { color: $panel_text; }
+  .tasklist button:checked { border-bottom: 2px solid $gold; }
+}
+#whiskermenu-button { color: $panel_text; font-weight: bold; }
+
+// Whisker menu window
+#whiskermenu-window { background-color: $bg_color; }
+
+// Notifications (xfce4-notifyd)
+#XfceNotifyWindow { background-color: $navy; color: $panel_text; border: 1px solid $gold; border-radius: 10px; }
+#XfceNotifyWindow label, #XfceNotifyWindow #summary { color: $panel_text; }

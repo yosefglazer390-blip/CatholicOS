@@ -50,59 +50,37 @@ window, .page { background-color: #fbf8f1; }
 .card-title { color: #8a6d1e; }  .big { color: #1f2d4d; }  .thought { color: #2e5d34; }
 .season-banner { border-radius: 14px; }
 button.big-button { border-radius: 10px; }
-button.suggested-action { background-image: none; background-color: #1f2d4d;
-                          color: #ffffff; border-color: #1f2d4d; }
 .pill { background-color: #efe6cc; border-radius: 999px; color: #6b5413; }
 """,
-    # Classic Windows 98: silver 3-D bevels, navy highlights (buttons come from Chicago95)
-    "classic": """
-window, .page { background-color: #c0c0c0; font-family: "Liberation Sans", sans-serif; }
-.sidebar-list { background-color: #ffffff; border-right: 2px solid #808080; }
-.sidebar-list row { color: #000000; padding: 8px 14px; }
-.sidebar-list row:selected { background-color: #000080; color: #ffffff; }
-.title { color: #000000; font-size: 22px; }  .subtitle { color: #000000; }
-.card { background-color: #c0c0c0; border-radius: 0; border-style: solid; border-width: 2px;
-        border-color: #ffffff #808080 #808080 #ffffff;
-        box-shadow: inset -1px -1px #000000; }
-.card-title { color: #000080; letter-spacing: 0; }
-.big { color: #000000; }  .thought { color: #000080; }
-.season-banner { border-radius: 0; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
-.pill { background-color: #c0c0c0; border-radius: 0; color: #000000; border-style: solid;
-        border-width: 1px; border-color: #808080 #ffffff #ffffff #808080; }
-""",
-    # Mac OS X "Aqua": pinstripes, source-list sidebar, blue gel selection (buttons from Cheetah)
-    "aqua": """
-window, .page { background-color: #f0f0f0;
-  background-image: repeating-linear-gradient(180deg, #ececec 0px, #ececec 2px, #f7f7f7 2px, #f7f7f7 4px); }
-.sidebar-list { background-color: #d8dfe8; border-right: 1px solid #a5adb8; }
-.sidebar-list row { color: #1a1a1a; padding: 9px 16px; }
-.sidebar-list row:selected { color: #ffffff;
-  background-image: linear-gradient(180deg, #7fb0ef, #3f7fe0 50%, #2a6bd4 51%, #4a8ee8); }
-.title { color: #111111; }  .subtitle { color: #444444; }
-.card { background-color: rgba(255,255,255,0.92); border-radius: 8px; border: 1px solid #b4b4b4;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
-.card-title { color: #555555; }  .big { color: #111111; }  .thought { color: #1d5fbf; }
-.season-banner { border-radius: 8px; }
-.pill { border-radius: 999px; color: #ffffff; border: 1px solid #2a5fb0;
-  background-image: linear-gradient(180deg, #a9cdf7, #4f8fe6 50%, #3a7be0 51%, #7fb5f2); }
+    # Lumen dark: night navy, ivory text, gold highlights
+    "lumen-dark": """
+window, .page { background-color: #171b29; }
+.sidebar-list { background-color: #0f1426; }
+.sidebar-list row { color: #f3ead2; }
+.sidebar-list row:selected { background-color: #e0ae45; color: #1a1406; }
+.title { color: #f4ecd9; }  .subtitle { color: #b8b09f; }
+.card { background-color: #222839; border-radius: 14px; border: 1px solid #343b52; }
+.card-title { color: #e0ae45; }  .big { color: #ece5d3; }  .thought { color: #8fd6ad; }
+.season-banner { border-radius: 14px; }
+button.big-button { border-radius: 10px; }
+.pill { background-color: #2f2a1c; border-radius: 999px; color: #e0ae45; }
 """,
 }
-LOOK_NAMES = [("auto", "Match my desktop"), ("classic", "Classic (Windows 98 style)"),
-              ("aqua", "Aqua (Mac OS X style)"), ("lumen", "Lumen (cream & gold)")]
+LOOK_NAMES = [("auto", "Match my desktop"), ("lumen", "Light"), ("lumen-dark", "Dark")]
 
 
-def desktop_layout():
+def desktop_shade():
     try:
-        with open(os.path.join(GLib.get_user_config_dir(), "lumen", "layout")) as f:
+        with open(os.path.join(GLib.get_user_config_dir(), "lumen", "shade")) as f:
             return f.read().strip()
     except OSError:
-        return ""
+        return "light"
 
 
 def resolve_look(look):
     if look in LOOKS:
         return look
-    return {"windows": "classic", "mac": "aqua"}.get(desktop_layout(), "lumen")
+    return "lumen-dark" if desktop_shade() == "dark" else "lumen"
 
 
 def css_for(look, extra=""):
@@ -617,7 +595,7 @@ class SettingsPage(Gtk.Box):
         self.pack_start(c, False, False, 0)
         lk = card("App look")
         lk.pack_start(label("Choose how Lumen Faith looks. “Match my desktop” follows the "
-                            "Windows 98 or Mac OS X style you picked in Welcome to Lumen."), False, False, 0)
+                            "light or dark choice in Welcome to Lumen."), False, False, 0)
         lcombo = Gtk.ComboBoxText()
         for key, name in LOOK_NAMES:
             lcombo.append(key, name)
