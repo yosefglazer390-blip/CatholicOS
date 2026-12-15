@@ -2,7 +2,7 @@
 # Runs inside the image while it is being built.
 set -e
 
-chmod 0755 /usr/bin/lumen-faith /usr/bin/lumen-welcome /usr/bin/lumen-layout /usr/bin/lumen-updater /usr/sbin/lumen-update /usr/bin/lumen-games /usr/sbin/lumen-install-app
+chmod 0755 /usr/bin/lumen-faith /usr/bin/lumen-welcome /usr/bin/lumen-layout /usr/bin/lumen-updater /usr/sbin/lumen-update /usr/bin/lumen-games /usr/sbin/lumen-install-app /usr/bin/lumen-widgets
 python3 -m compileall -q /usr/share/lumen || true
 
 # Branding (keep ID=debian so Debian tools keep working)
@@ -32,10 +32,19 @@ flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.f
 # Gentle boot splash
 plymouth-set-default-theme spinner 2>/dev/null || true
 
-for t in hicolor Papirus Papirus-Dark; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
+for t in hicolor Papirus Papirus-Dark Lumen Lumen-Dark; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
 update-desktop-database -q || true
 
 # Trim leftovers to keep the ISO small
 find /usr/share/doc -mindepth 1 ! -name copyright ! -type d -delete 2>/dev/null || true
 find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
 rm -rf /usr/share/man/* /usr/share/info/* 2>/dev/null || true
+
+# The installer shortcut says "Install Lumen OS" instead of "Install Debian"
+for f in /usr/share/applications/install-debian.desktop /usr/share/applications/calamares-install-debian.desktop; do
+  if [ -f "$f" ]; then
+    sed -i -e 's/^Name=.*/Name=Install Lumen OS/' -e '/^Name\[/d' \
+           -e 's/^Comment=.*/Comment=Install Lumen OS on this computer/' -e '/^Comment\[/d' "$f"
+  fi
+done
+true

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen Desktop Widgets
+Exec=sh -c "sleep 3; exec lumen-widgets"
+Icon=lumen-widgets
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

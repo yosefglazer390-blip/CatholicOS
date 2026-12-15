@@ -140,9 +140,9 @@ fi
 # ---------------------------------------------------------- look & feel
 # Lumen's own stained-glass look; the layout only changes where things are.
 if [ "$SHADE" = dark ]; then
-  GTK=Lumen-Dark; ICONS=Papirus-Dark; SCHEME=prefer-dark
+  GTK=Lumen-Dark; ICONS=Lumen-Dark; SCHEME=prefer-dark
 else
-  GTK=Lumen; ICONS=Papirus; SCHEME=default
+  GTK=Lumen; ICONS=Lumen; SCHEME=default
 fi
 # The stained-glass wallpaper is used in both light and dark. (Alternatives:
 # lumen-glass-light.png / lumen-glass-dark.png, pick them in Desktop settings.)

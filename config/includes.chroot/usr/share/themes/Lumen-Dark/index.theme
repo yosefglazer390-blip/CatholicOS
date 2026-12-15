@@ -6,4 +6,4 @@ Comment=Lumen OS stained-glass theme (dark)
 [X-GNOME-Metatheme]
 GtkTheme=Lumen-Dark
 MetacityTheme=Lumen-Dark
-IconTheme=Papirus-Dark
+IconTheme=Lumen-Dark

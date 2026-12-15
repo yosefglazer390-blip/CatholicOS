@@ -20,7 +20,7 @@ Comment=Lumen OS stained-glass theme ($v)
 [X-GNOME-Metatheme]
 GtkTheme=$name
 MetacityTheme=$name
-IconTheme=$( [ $v = dark ] && echo Papirus-Dark || echo Papirus )
+IconTheme=$( [ $v = dark ] && echo Lumen-Dark || echo Lumen )
 IDX
   mkdir -p "$OUT/$name/xfce-notify-4.0"
   cat > "$OUT/$name/xfce-notify-4.0/gtk.css" <<'NOTE'
@@ -38,3 +38,5 @@ done
 # Window frames and wallpapers are drawn by scripts (need python3-cairo)
 python3 themes-src/make_xfwm.py config/includes.chroot/usr/share/themes/Lumen/xfwm4
 python3 themes-src/make_wallpaper.py config/includes.chroot/usr/share/backgrounds/lumen
+python3 themes-src/make_icons.py config/includes.chroot/usr/share/icons
+python3 themes-src/slice_icon_sheet.py config/includes.chroot/usr/share/icons

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Widgets
+Comment=Show the Verse of the Day, Today in the Church and Today's Rosary on your desktop
+Exec=lumen-widgets --settings
+Icon=lumen-widgets
+Categories=Settings;DesktopSettings;X-Lumen-Faith;
+Keywords=widget;verse;desktop;rosary;calendar;
+Terminal=false

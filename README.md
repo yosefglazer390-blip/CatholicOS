@@ -17,6 +17,8 @@ A simple, family-friendly Catholic desktop for homes, schools and parishes, buil
 
 The Faith menu also has separate shortcuts that open straight to the Rosary, Prayers, Calendar, Bible Verses and Journal.
 
+**Desktop widgets**: translucent navy-and-gold panels on the desktop. **Verse of the Day** has an "Another verse" button. **Today in the Church** shows the season and color, today's feast, holy days of obligation, and a countdown to the next big feast. **Today's Rosary** shows today's mysteries and a Pray button. Drag a widget to move it (it remembers the spot), right-click it to hide it, or open **Desktop Widgets** in the menu to choose which to show.
+
 **Learning Games**: kid-friendly games on the desktop and in the menu. Pick **Little Ones (4–6)**, **Kids (7–9)** or **Big Kids (10–13)**:
 
 | Game | What kids practice |
@@ -48,7 +50,8 @@ Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children 
 | Wallpaper | **Stained-glass window** with rays of colored light (default, light and dark) | `usr/share/backgrounds/lumen/lumen-stained-glass.jpg` |
 | Extra wallpapers | Lighter and darker drawn variants, selectable in Desktop settings | `themes-src/make_wallpaper.py` |
 | Dock | Navy glass with a gold edge (original) | `usr/share/plank/themes/Lumen` |
-| Icons | Papirus / Papirus-Dark | Debian package |
+| Icons | **Lumen** / **Lumen-Dark** icon themes: 32 designed stained-glass icons (Bible document viewer, globe browser, crossed-keys settings, church Home folder, ichthys hard drive…), plus drawn icons for the rest, falling back to Papirus | `themes-src/icons/lumen-icon-sheet.jpg` (sliced by `slice_icon_sheet.py`) and `make_icons.py` |
+| Desktop widgets | Verse of the Day, Today in the Church (season, feast, holy days, countdown to the next big feast), and Today's Rosary | `usr/share/lumen/lumen_faith/widgets.py` |
 
 Computers that had the old Windows 98 or Mac OS X look switch to the new look automatically after updating (at their next login).
 

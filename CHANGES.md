@@ -1,6 +1,9 @@
 # Lumen OS changes
 
 ## Latest
+- **Desktop widgets**: Verse of the Day, Today in the Church (with a countdown to the next big feast), and Today's Rosary. Drag to move, right-click to hide, or pick them in **Desktop Widgets**.
+- **New Lumen icons** everywhere: stained-glass tiles with Catholic touches (Bible, crossed keys, dove, ichthys, church Home folder) for apps, folders and drives.
+- The installer is now called **Install Lumen OS**.
 - Fixed: a faint line across the bottom of the screen in the menu bar & dock layout.
 - New default wallpaper: a glowing stained-glass window with rays of colored light, on the desktop and the login screen.
 
