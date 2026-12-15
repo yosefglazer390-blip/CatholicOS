@@ -17,9 +17,9 @@ echo "Lumen OS \\n \\l" > /etc/issue
 # which Debian 13 no longer creates.
 mkdir -p /usr/share/images/desktop-base
 update-alternatives --install /usr/share/images/desktop-base/desktop-background \
-  desktop-background /usr/share/backgrounds/lumen/lumen-glass-light.png 100
-update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-glass-light.png
-ln -sf /usr/share/backgrounds/lumen/lumen-glass-light.png /usr/share/images/desktop-base/default
+  desktop-background /usr/share/backgrounds/lumen/lumen-stained-glass.jpg 100
+update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-stained-glass.jpg
+ln -sf /usr/share/backgrounds/lumen/lumen-stained-glass.jpg /usr/share/images/desktop-base/default
 
 # Firefox reads policies from either place depending on version
 mkdir -p /etc/firefox-esr/policies /etc/firefox/policies

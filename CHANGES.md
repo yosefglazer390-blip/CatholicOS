@@ -1,6 +1,9 @@
 # Lumen OS changes
 
 ## Latest
+- New default wallpaper: a glowing stained-glass window with rays of colored light, on the desktop and the login screen.
+
+## Recently
 - **A new look all Lumen's own**: stained glass, with deep navy and gold, warm ivory windows, and a stained-glass wallpaper with colored light falling across the desktop.
 - Choose **light or dark** colors, with either the taskbar or the menu bar and dock layout, in Welcome to Lumen.
 - The Faith app, Learning Games, Welcome and Updater all match the new look.

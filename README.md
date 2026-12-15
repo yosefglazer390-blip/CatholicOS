@@ -31,7 +31,7 @@ The Faith menu also has separate shortcuts that open straight to the Rosary, Pra
 Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children who can't read yet. Parents can only install apps on the approved list in `/etc/lumen/installable-apps`.
 
 **Welcome to Lumen**: runs at first login (and is always in the menu).
-1. **Choose your layout and colors.** Everything uses Lumen's own **stained-glass look**: deep navy title bars with a thin gold line, warm ivory windows, gold main buttons, and ruby, sapphire and emerald accents. The wallpaper is a stained-glass window with colored light falling across the desktop.
+1. **Choose your layout and colors.** Everything uses Lumen's own **stained-glass look**: deep navy title bars with a thin gold line, warm ivory windows, gold main buttons, and ruby, sapphire and emerald accents. The wallpaper is a glowing stained-glass window with rays of colored light.
    - **Taskbar (like Windows)**, the default: a navy taskbar along the bottom with a gold **Start** menu, and window buttons on the top right.
    - **Menu bar & dock (like a Mac)**: a navy menu bar on top, a navy-glass dock with a gold edge at the bottom, and window buttons on the top left.
    - **☀ Light or 🌙 Dark** for either layout.
@@ -45,7 +45,8 @@ Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children 
 |---|---|---|
 | Controls (buttons, menus, lists) | **Lumen** and **Lumen-Dark** GTK themes, made from GNOME's Adwaita sources (LGPL-2.1+) recolored in the stained-glass palette | `themes-src/lumen-gtk` (edit `_colors.scss` / `_lumen.scss`, then run `tools/build-theme.sh`) |
 | Window frames | Navy title bar, gold line, ruby close button (original) | `themes-src/make_xfwm.py` |
-| Wallpapers | Stained-glass window with falling light, light and dark (original) | `themes-src/make_wallpaper.py` |
+| Wallpaper | **Stained-glass window** with rays of colored light (default, light and dark) | `usr/share/backgrounds/lumen/lumen-stained-glass.jpg` |
+| Extra wallpapers | Lighter and darker drawn variants, selectable in Desktop settings | `themes-src/make_wallpaper.py` |
 | Dock | Navy glass with a gold edge (original) | `usr/share/plank/themes/Lumen` |
 | Icons | Papirus / Papirus-Dark | Debian package |
 

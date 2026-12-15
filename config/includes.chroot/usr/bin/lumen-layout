@@ -141,11 +141,12 @@ fi
 # Lumen's own stained-glass look; the layout only changes where things are.
 if [ "$SHADE" = dark ]; then
   GTK=Lumen-Dark; ICONS=Papirus-Dark; SCHEME=prefer-dark
-  WALL=/usr/share/backgrounds/lumen/lumen-glass-dark.png
 else
   GTK=Lumen; ICONS=Papirus; SCHEME=default
-  WALL=/usr/share/backgrounds/lumen/lumen-glass-light.png
 fi
+# The stained-glass wallpaper is used in both light and dark. (Alternatives:
+# lumen-glass-light.png / lumen-glass-dark.png, pick them in Desktop settings.)
+WALL=/usr/share/backgrounds/lumen/lumen-stained-glass.jpg
 WM=Lumen; CURSOR=Adwaita; FONT="Noto Sans 10"; TFONT="Noto Sans Bold 10"; NOTIFY=$GTK
 q -c xsettings -p /Net/ThemeName        -n -t string -s "$GTK"
 q -c xsettings -p /Net/IconThemeName    -n -t string -s "$ICONS"
