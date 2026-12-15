@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Lumen
+Exec=lumen-welcome --first-run
+Icon=lumen-welcome
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

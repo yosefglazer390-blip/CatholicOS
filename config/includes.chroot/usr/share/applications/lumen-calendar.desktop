@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Liturgical Calendar
+Comment=Seasons, colors, feasts and holy days
+Exec=lumen-faith --page=calendar
+Icon=lumen-faith
+Categories=X-Lumen-Faith;
+Terminal=false
+StartupNotify=true

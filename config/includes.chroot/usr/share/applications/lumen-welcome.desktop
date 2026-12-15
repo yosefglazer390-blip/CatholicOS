@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Lumen
+Comment=Choose a Windows or Mac style layout and learn where things are
+Exec=lumen-welcome
+Icon=lumen-welcome
+Categories=Settings;DesktopSettings;
+Terminal=false
+StartupNotify=true

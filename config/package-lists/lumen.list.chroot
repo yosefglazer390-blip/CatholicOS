@@ -1,0 +1,94 @@
+# ---- Live system + installer
+live-boot
+live-config
+live-config-systemd
+calamares
+calamares-settings-debian
+
+# ---- Desktop (XFCE: light, fast, easy on older school PCs)
+xfce4
+xfce4-terminal
+xfce4-whiskermenu-plugin
+xfce4-pulseaudio-plugin
+xfce4-notifyd
+xfce4-screenshooter
+xfce4-taskmanager
+xfce4-power-manager
+xfce4-panel-profiles
+plank
+lightdm
+lightdm-gtk-greeter
+lightdm-gtk-greeter-settings
+network-manager-gnome
+blueman
+pipewire-audio
+pavucontrol
+thunar-archive-plugin
+gvfs-backends
+file-roller
+xdg-user-dirs-gtk
+onboard
+orca
+light-locker
+
+# ---- Look and feel (Windows 98 look = Chicago95, Mac OS X look = Cheetah + Lumen-Aqua; both bundled)
+arc-theme
+papirus-icon-theme
+elementary-xfce-icon-theme
+dmz-cursor-theme
+gtk2-engines-murrine
+gtk2-engines-pixbuf
+x11-xserver-utils
+fonts-noto
+fonts-noto-color-emoji
+fonts-liberation2
+fonts-crosextra-carlito
+fonts-crosextra-caladea
+plymouth
+plymouth-themes
+
+# ---- Everyday apps (familiar to Windows & Mac users)
+firefox-esr
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-l10n-en-gb
+hunspell-en-us
+mousepad
+ristretto
+atril
+vlc
+gnome-calculator
+simple-scan
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+system-config-printer
+cups
+printer-driver-all
+
+# ---- Education (schools & families)
+gcompris-qt
+tuxpaint
+tuxmath
+kturtle
+
+# ---- Windows/Mac drive & file compatibility
+exfatprogs
+ntfs-3g
+hfsprogs
+dosfstools
+unrar-free
+p7zip-full
+
+# ---- Lumen Faith app runtime
+python3
+python3-gi
+python3-gi-cairo
+gir1.2-gtk-3.0
+
+# ---- Safety & maintenance
+unattended-upgrades
+apt-listchanges
+sudo

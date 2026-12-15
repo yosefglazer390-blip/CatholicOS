@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rosary
+Comment=Pray the Rosary step by step
+Exec=lumen-faith --page=rosary
+Icon=lumen-faith
+Categories=X-Lumen-Faith;
+Terminal=false
+StartupNotify=true

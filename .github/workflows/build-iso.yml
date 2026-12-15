@@ -1,0 +1,80 @@
+name: Build Lumen OS ISO
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space on the runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune -af || true
+          df -h /
+
+      - name: Build the ISO inside Debian 13
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD":/build -w /build \
+            debian:trixie \
+            bash -c "apt-get update && apt-get install -y ca-certificates && ./build.sh"
+
+      - name: Prepare download files
+        id: prep
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" .
+          ISO=lumen-os-1.0-amd64.iso
+          test -f "$ISO"
+          mkdir -p release
+          sha256sum "$ISO" > release/SHA256SUMS.txt
+          SIZE=$(stat -c %s "$ISO")
+          echo "ISO size: $SIZE bytes"
+          # GitHub release files must be under 2 GiB each
+          if [ "$SIZE" -lt 2100000000 ]; then
+            mv "$ISO" release/
+            echo "split=no" >> "$GITHUB_OUTPUT"
+          else
+            split -b 1900M -d -a 1 "$ISO" "release/$ISO.part"
+            echo "split=yes" >> "$GITHUB_OUTPUT"
+          fi
+          ls -la release
+
+      - name: Publish a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0-build${{ github.run_number }}"
+          {
+            echo "## Lumen OS 1.0 — build ${{ github.run_number }}"
+            echo
+            echo "A family-friendly Catholic desktop based on Debian 13, with a Windows 98 look and a Mac OS X look."
+            echo
+            if [ "${{ steps.prep.outputs.split }}" = "yes" ]; then
+              echo "### The ISO is in parts (GitHub limits each file to 2 GB)"
+              echo "Download **every** \`.part\` file into one folder, then join them:"
+              echo
+              echo "- **Windows** (Command Prompt): \`copy /b lumen-os-1.0-amd64.iso.part0 + lumen-os-1.0-amd64.iso.part1 lumen-os-1.0-amd64.iso\`"
+              echo "- **Mac / Linux** (Terminal): \`cat lumen-os-1.0-amd64.iso.part* > lumen-os-1.0-amd64.iso\`"
+              echo
+            fi
+            echo "### Make a bootable USB stick"
+            echo "Use [balenaEtcher](https://etcher.balena.io/) (Windows/Mac/Linux) or [Rufus](https://rufus.ie/) (Windows) to write the ISO to a USB stick (8 GB or larger), then boot from it."
+            echo
+            echo "Check your download against \`SHA256SUMS.txt\`."
+          } > notes.md
+          gh release create "$TAG" release/* --title "Lumen OS 1.0 (build ${{ github.run_number }})" --notes-file notes.md --latest

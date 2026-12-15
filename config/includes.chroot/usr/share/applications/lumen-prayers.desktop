@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Prayers
+Comment=Traditional Catholic prayers
+Exec=lumen-faith --page=prayers
+Icon=lumen-faith
+Categories=X-Lumen-Faith;
+Terminal=false
+StartupNotify=true

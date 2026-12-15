@@ -1,2 +1,100 @@
-# CatholicOS
-HolyOS
+# Lumen OS
+
+A simple, family-friendly Catholic desktop for homes, schools and parishes, built on **Debian 13 "trixie"** with the light, fast **XFCE** desktop. It is designed for people switching from **Windows or Mac**.
+
+## What's inside
+
+**Lumen Faith**: one app with everything in it. It is also pinned to the menu and desktop.
+
+| Page | What it does |
+|---|---|
+| ☀ Today | Greeting, liturgical season and color, today's feast, Verse of the Day, today's Rosary mysteries, quick prayers |
+| 📅 Calendar | Any date shows its season, color, feast or memorial, and whether it is a holy day of obligation. Also shows upcoming feasts. Works offline for any year, with US (USCCB) or Universal calendar |
+| 🙏 Prayers | 18 traditional prayers: the basics, daily prayers, and Marian prayers including the Angelus, Memorare and Hail Holy Queen |
+| 📿 Rosary | Bead-by-bead guided Rosary. Uses today's mysteries automatically and shows a bead progress bar. Space bar or arrow keys move forward |
+| 📖 Bible Verses | 46 Douay-Rheims verses, each with a one-line, kid-friendly thought. Verse of the Day, topics, search, and "Surprise me" |
+| ✏ Journal | Prayer intentions (mark them "answered"), thanksgivings and reflections. Saved only on this computer |
+
+The Faith menu also has separate shortcuts that open straight to the Rosary, Prayers, Calendar, Bible Verses and Journal.
+
+**Welcome to Lumen**: runs at first login (and is always in the menu).
+1. **Choose your look.** Both looks change the whole desktop, including the Faith app:
+   - **Windows 98 style** (the default): teal desktop, gray 3-D beveled windows with navy title bars, a **Start** button and taskbar along the bottom, and the Chicago95 icons and cursor.
+   - **Mac OS X style**: Aqua glossy blue buttons, pinstripe windows with red/yellow/green gel buttons on the left, a light menu bar at the top, a glass dock that magnifies icons, and a blue Aqua-style wallpaper.
+   Each look also sets matching keyboard shortcuts. Switch any time from the menu (Welcome to Lumen) or a terminal (`lumen-layout windows` or `lumen-layout mac`).
+2. **Where's my…?:** a side-by-side table (Windows → Mac → Lumen) for File Explorer/Finder, Word/Pages, Task Manager, screenshots, and more.
+3. **Family safety** overview.
+
+## Themes and credits
+| Look | Widgets | Window borders | Icons / cursor | License |
+|---|---|---|---|---|
+| Windows 98 | [Chicago95](https://github.com/grassmunk/Chicago95) | Chicago95 | Chicago95 / Chicago95 Black | GPL-3.0+ / MIT |
+| Mac OS X | [Mac OS X Cheetah](https://github.com/B00merang-Project/Mac-OS-X-Cheetah) by B00merang | **Lumen-Aqua** (drawn for Lumen) | elementary-xfce / DMZ Black | GPL-3.0 |
+
+These are retro-inspired looks, not Microsoft or Apple software. All Windows and Apple logos were removed from the bundled themes and replaced with the Lumen cross. The wallpapers, the Lumen-Aqua window borders and the Lumen-Aqua dock style are original artwork. The theme files are in `config/includes.chroot/usr/share/themes` and `.../icons`, with their license files.
+
+## Made for switchers
+- **Windows-style by default.** The ⊞/⌘ key opens the Start menu. Win+E opens Files, Win+L locks, Win+D shows the desktop, Ctrl+Shift+Esc opens Task Manager, Win+Shift+S takes a screenshot, and Win+arrows snap windows.
+- **Mac mode adds** ⌘+Space (search), ⌘+Shift+3 and ⌘+Shift+4 (screenshots), ⌘+Q (quit window) and ⌘+M (minimize). *Copy and paste still use Ctrl rather than ⌘.* The Welcome guide explains this.
+- **Office files just work.** LibreOffice saves as .docx, .xlsx and .pptx by default with no "keep format?" nagging. Carlito and Caladea fonts make Calibri and Cambria documents lay out the same.
+- **USB drives from Windows and Mac** work (exFAT, NTFS, FAT, HFS+). ZIP, 7z and RAR files open.
+- Familiar apps: Firefox, LibreOffice, VLC, a calculator, a scanner app, printers (`printer-driver-all`), and a "Software" app store with Flathub.
+
+## Family & school safety
+- **Every app on the computer** uses the **CleanBrowsing Family Filter** (`/etc/NetworkManager/conf.d/90-lumen-family-dns.conf`). It blocks adult and harmful sites, blocks VPN/proxy bypass sites, and forces Safe Search on Google, Bing and YouTube.
+- **Firefox** has the same filter locked in through DNS-over-HTTPS, so it can't be bypassed there. It also uses DuckDuckGo with Safe Search, opens to the USCCB daily readings, has Catholic bookmarks on the toolbar, and has telemetry off.
+- **Automatic security updates** (unattended-upgrades).
+- **Education apps:** GCompris, Tux Paint, TuxMath, KTurtle.
+
+> **Schools with their own filter or internal servers:** delete `90-lumen-family-dns.conf` and remove the `DNSOverHTTPS` block from `config/includes.chroot/usr/lib/firefox-esr/distribution/policies.json` before building. Otherwise the global DNS setting will override your network's DNS.
+
+## Download
+
+The ready-to-use ISO is on this repository's **[Releases](../../releases/latest)** page. GitHub builds it automatically every time the project changes. Write it to a USB stick (8 GB or larger) with [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/), then boot from it.
+
+## Building the ISO yourself
+
+You need a **Debian 13** machine or VM (Ubuntu hosts usually fail with live-build). Plan for about 15 GB of free disk space and a good internet connection.
+
+```bash
+sudo ./build.sh
+```
+
+This produces `lumen-os-1.0-amd64.iso` (about 3 GB). The first build takes roughly 30–60 minutes. Write the ISO to a USB stick with **balenaEtcher** or **Rufus**, boot from it, try it live, then click **Install Debian** (Calamares) on the desktop. The installer can set up Lumen alongside Windows.
+
+**Try it in a VM first:** GNOME Boxes, VirtualBox or UTM (on Intel Macs) with 4 GB RAM and a 25 GB disk.
+
+### Hardware notes
+- Works on most PCs from about 2012 onward (64-bit, 4 GB RAM recommended, 2 GB minimum).
+- **Intel Macs** can boot it (hold ⌥ Option at startup). **Apple Silicon Macs (M1 and newer) can't run this ISO**, because it is built for x86-64 PCs.
+
+## Project layout
+```
+build.sh                                  one-command build
+auto/config                               live-build settings (trixie, amd64, ISO name, live user "lumen")
+config/package-lists/lumen.list.chroot    every package in the image
+config/hooks/normal/9000-lumen-setup...   branding, wallpaper, Firefox policies, Flathub
+config/includes.chroot/                   files copied into the OS as-is
+  usr/share/lumen/lumen_faith/            the Python/GTK apps (app.py, welcome.py, liturgy.py, …)
+  usr/bin/lumen-faith | lumen-welcome     app launchers
+  usr/bin/lumen-layout                    switches Windows 98 ⇄ Mac OS X look (run: lumen-layout mac)
+  usr/share/themes, usr/share/icons       Chicago95, Mac OS X Cheetah, Lumen-Aqua
+  usr/share/plank/themes/Lumen-Aqua       glassy dock style
+  etc/xdg/xfce4/...                       default theme, panel, shortcuts
+  etc/NetworkManager/conf.d/...           family DNS filter
+  usr/lib/firefox-esr/distribution/...    Firefox policies
+  usr/lib/libreoffice/share/registry/...  Office-format defaults
+```
+
+## Customizing
+- **Run the Faith app without building the OS** on any Linux with GTK 3: `cd config/includes.chroot/usr/share/lumen && python3 -c "from lumen_faith.app import main; main()"`
+- **Add verses:** edit `verses.py` (reference, topic, text, kid-friendly thought).
+- **Add prayers:** edit `prayers.py`.
+- **Add local feasts** (your parish patron, for example): add them to `FIXED` in `liturgy.py`.
+- **Change the default look:** Windows 98 is the default. To start everyone in Mac OS X style, put `mac` in `etc/skel/.config/lumen/layout` and the Mac theme names in `etc/xdg/xfce4/xfconf/xfce-perchannel-xml/` (see `lumen-layout` for the values).
+- **Faith app look:** the app follows the desktop by default. In Settings → App look you can also pick Classic, Aqua or the original Lumen cream and gold.
+
+## Notes
+- Prayers are traditional public-domain English texts. Bible verses are from the public-domain Douay-Rheims (Challoner) translation; Psalm numbers in [brackets] match modern Bibles.
+- The liturgical calendar covers the seasons, Sundays, the moveable feasts, the main solemnities and feasts, a family-friendly set of memorials, and common transfers. It is a family guide, not an official Ordo, so check your diocese for local celebrations.
+- The installer (Calamares) still shows Debian branding. Rebranding it is a good next step.

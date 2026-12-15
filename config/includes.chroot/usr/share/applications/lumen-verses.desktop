@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bible Verses
+Comment=Verse of the day and favorite Scripture
+Exec=lumen-faith --page=verses
+Icon=lumen-faith
+Categories=X-Lumen-Faith;
+Terminal=false
+StartupNotify=true

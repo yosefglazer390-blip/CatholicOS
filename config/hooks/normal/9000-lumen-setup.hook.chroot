@@ -1,0 +1,33 @@
+#!/bin/sh
+# Runs inside the image while it is being built.
+set -e
+
+chmod 0755 /usr/bin/lumen-faith /usr/bin/lumen-welcome /usr/bin/lumen-layout
+python3 -m compileall -q /usr/share/lumen || true
+
+# Branding (keep ID=debian so Debian tools keep working)
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Lumen OS (based on Debian 13)"/' /usr/lib/os-release
+cat > /etc/lumen-release <<'REL'
+Lumen OS 1.0 — a family-friendly Catholic desktop, built on Debian 13 "trixie".
+REL
+echo "Lumen OS \\n \\l" > /etc/issue
+
+# Wallpaper everywhere (desktop, login screen)
+update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+  desktop-background /usr/share/backgrounds/lumen/lumen-classic.png 100
+update-alternatives --set desktop-background /usr/share/backgrounds/lumen/lumen-classic.png
+ln -sf /usr/share/backgrounds/lumen/lumen-classic.png /usr/share/images/desktop-base/default 2>/dev/null || true
+
+# Firefox reads policies from either place depending on version
+mkdir -p /etc/firefox-esr/policies /etc/firefox/policies
+cp /usr/lib/firefox-esr/distribution/policies.json /etc/firefox-esr/policies/policies.json
+cp /usr/lib/firefox-esr/distribution/policies.json /etc/firefox/policies/policies.json
+
+# Flathub for the Software app (kid-safe apps like Tux Paint live here too)
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+
+# Gentle boot splash
+plymouth-set-default-theme spinner 2>/dev/null || true
+
+for t in hicolor Chicago95; do gtk-update-icon-cache -q -f /usr/share/icons/$t || true; done
+update-desktop-database -q || true

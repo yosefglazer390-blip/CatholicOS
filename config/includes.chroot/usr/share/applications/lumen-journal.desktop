@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Prayer Journal
+Comment=Intentions, thanks and reflections
+Exec=lumen-faith --page=journal
+Icon=lumen-faith
+Categories=X-Lumen-Faith;
+Terminal=false
+StartupNotify=true

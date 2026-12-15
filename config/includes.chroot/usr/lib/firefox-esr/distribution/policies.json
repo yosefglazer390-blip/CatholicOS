@@ -1,0 +1,41 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "DNSOverHTTPS": {
+      "Enabled": true,
+      "ProviderURL": "https://doh.cleanbrowsing.org/doh/family-filter/",
+      "Fallback": false,
+      "Locked": true
+    },
+    "Homepage": {
+      "URL": "https://bible.usccb.org/daily-bible-reading",
+      "StartPage": "homepage",
+      "Locked": false
+    },
+    "SearchEngines": {
+      "Add": [
+        {
+          "Name": "DuckDuckGo (Safe Search)",
+          "URLTemplate": "https://duckduckgo.com/?q={searchTerms}&kp=1",
+          "Method": "GET",
+          "IconURL": "https://duckduckgo.com/favicon.ico",
+          "Alias": "ddg"
+        }
+      ],
+      "Default": "DuckDuckGo (Safe Search)"
+    },
+    "DisplayBookmarksToolbar": "always",
+    "ManagedBookmarks": [
+      { "toplevel_name": "Catholic" },
+      { "name": "Daily Readings (USCCB)", "url": "https://bible.usccb.org/daily-bible-reading" },
+      { "name": "The Holy See", "url": "https://www.vatican.va/" },
+      { "name": "Vatican News", "url": "https://www.vaticannews.va/" }
+    ],
+    "EnableTrackingProtection": { "Value": true, "Locked": false },
+    "PopupBlocking": { "Default": true }
+  }
+}

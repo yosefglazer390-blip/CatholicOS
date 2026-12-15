@@ -1,0 +1,175 @@
+#!/bin/bash
+# lumen-layout — switch the Lumen OS desktop between familiar layouts.
+#   lumen-layout windows   Classic Windows 98 look: gray 3-D windows, teal desktop,
+#                          Start button and taskbar along the bottom
+#   lumen-layout mac       Mac OS X "Aqua" look: pinstripes, gel buttons, menu bar
+#                          at the top and a magnifying dock at the bottom
+# Runs inside the user's XFCE session; safe to run again at any time.
+set -u
+MODE="${1:-windows}"
+case "$MODE" in windows|mac) ;; *) echo "usage: lumen-layout windows|mac" >&2; exit 2 ;; esac
+
+q() { xfconf-query "$@" >/dev/null 2>&1; }
+PANEL=(-c xfce4-panel)
+CONF="$HOME/.config"
+mkdir -p "$CONF/xfce4/panel" "$CONF/lumen" "$CONF/autostart"
+
+# ---------------------------------------------------------------- panel
+q "${PANEL[@]}" -p /panels -r -R
+q "${PANEL[@]}" -p /plugins -r -R
+rm -f "$CONF"/xfce4/panel/*.rc
+
+plugin() {  # plugin <id> <type>
+  q "${PANEL[@]}" -p "/plugins/plugin-$1" -n -t string -s "$2"
+}
+popt() {    # popt <id> <name> <type> <value>
+  q "${PANEL[@]}" -p "/plugins/plugin-$1/$2" -n -t "$3" -s "$4"
+}
+panel_ids() {  # panel_ids <panel> <ids...>
+  local p=$1; shift
+  local args=()
+  for id in "$@"; do args+=(-t int -s "$id"); done
+  q "${PANEL[@]}" -p "/panels/panel-$p/plugin-ids" -n -a "${args[@]}"
+}
+panel_common() {  # panel_common <panel> <position> <size>
+  q "${PANEL[@]}" -p "/panels/panel-$1/position" -n -t string -s "$2"
+  q "${PANEL[@]}" -p "/panels/panel-$1/length" -n -t uint -s 100
+  q "${PANEL[@]}" -p "/panels/panel-$1/position-locked" -n -t bool -s true
+  q "${PANEL[@]}" -p "/panels/panel-$1/size" -n -t uint -s "$3"
+  q "${PANEL[@]}" -p "/panels/panel-$1/mode" -n -t uint -s 0
+}
+
+q "${PANEL[@]}" -p /configver -n -t int -s 2
+q "${PANEL[@]}" -p /panels -n -a -t int -s 1
+
+if [ "$MODE" = windows ]; then
+  panel_common 1 "p=10;x=0;y=0" 30
+  plugin 1 whiskermenu
+  plugin 2 tasklist;   popt 2 show-labels bool true; popt 2 flat-buttons bool true
+  plugin 3 separator;  popt 3 expand bool true; popt 3 style uint 0
+  plugin 4 systray;    popt 4 square-icons bool true
+  plugin 5 pulseaudio
+  plugin 6 notification-plugin
+  plugin 7 clock;      popt 7 digital-layout uint 1
+                       popt 7 digital-date-format string "%m/%d/%Y"
+                       popt 7 digital-time-format string "%-I:%M %p"
+  plugin 8 showdesktop
+  panel_ids 1 1 2 3 4 5 6 7 8
+  cat > "$CONF/xfce4/panel/whiskermenu-1.rc" <<'EOF'
+button-title=Start
+button-icon=lumen-start
+show-button-title=true
+show-button-icon=true
+position-categories-alternate=false
+position-search-alternate=true
+favorites=lumen-faith.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
+EOF
+  # Window buttons on the right: minimize, maximize, close
+  q -c xfwm4 -p /general/button_layout -n -t string -s "O|HMC"
+  rm -f "$CONF/autostart/plank.desktop"
+  pkill -x plank 2>/dev/null
+else
+  panel_common 1 "p=6;x=0;y=0" 24
+  # Light, slightly translucent menu bar
+  q "${PANEL[@]}" -p /panels/panel-1/background-style -n -t uint -s 1
+  q "${PANEL[@]}" -p /panels/panel-1/background-rgba -n -a \
+      -t double -s 0.97 -t double -s 0.97 -t double -s 0.98 -t double -s 0.92
+  plugin 1 whiskermenu
+  plugin 2 windowmenu; popt 2 style uint 1
+  plugin 3 separator;  popt 3 expand bool true; popt 3 style uint 0
+  plugin 4 systray;    popt 4 square-icons bool true
+  plugin 5 pulseaudio
+  plugin 6 notification-plugin
+  plugin 7 clock;      popt 7 digital-layout uint 3
+                       popt 7 digital-time-format string "%a %b %-d  %-I:%M %p"
+  panel_ids 1 1 2 3 4 5 6 7
+  cat > "$CONF/xfce4/panel/whiskermenu-1.rc" <<'EOF'
+button-icon=lumen-start
+show-button-title=false
+show-button-icon=true
+position-search-alternate=true
+favorites=lumen-faith.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
+EOF
+  # Window buttons on the left, like a Mac: close, minimize, maximize
+  q -c xfwm4 -p /general/button_layout -n -t string -s "CHM|O"
+  # Dock (Plank) with familiar apps
+  LDIR="$CONF/plank/dock1/launchers"
+  rm -rf "$LDIR"; mkdir -p "$LDIR"
+  for app in thunar lumen-faith firefox-esr libreoffice-writer libreoffice-calc \
+             libreoffice-impress org.xfce.ristretto vlc xfce-settings-manager; do
+    f=/usr/share/applications/$app.desktop
+    [ -f "$f" ] && printf '[PlankDockItemPreferences]\nLauncher=file://%s\n' "$f" > "$LDIR/$app.dockitem"
+  done
+  cp /usr/share/applications/plank.desktop "$CONF/autostart/plank.desktop" 2>/dev/null || \
+    printf '[Desktop Entry]\nType=Application\nName=Plank\nExec=plank\n' > "$CONF/autostart/plank.desktop"
+  P=net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/
+  gsettings set $P theme 'Lumen-Aqua'       2>/dev/null
+  gsettings set $P zoom-enabled true        2>/dev/null
+  gsettings set $P zoom-percent 175         2>/dev/null
+  gsettings set $P icon-size 48             2>/dev/null
+  gsettings set $P hide-mode 'none'         2>/dev/null
+  pgrep -x plank >/dev/null || (setsid plank >/dev/null 2>&1 &)
+fi
+
+# ---------------------------------------------------------- shortcuts
+K=(-c xfce4-keyboard-shortcuts)
+key()  { q "${K[@]}" -p "/commands/custom/$1" -n -t string -s "$2"; }
+wkey() { q "${K[@]}" -p "/xfwm4/custom/$1" -n -t string -s "$2"; }
+# Shared (both layouts)
+key "Super_L"                    "xfce4-popup-whiskermenu"
+key "<Super>e"                   "thunar"
+key "<Super>l"                   "xflock4"
+key "<Primary><Shift>Escape"     "xfce4-taskmanager"
+key "<Primary><Alt>Delete"       "xfce4-taskmanager"
+key "Print"                      "xfce4-screenshooter -f"
+key "<Super><Shift>s"            "xfce4-screenshooter -r"
+wkey "<Super>d"                  "show_desktop_key"
+wkey "<Super>Up"                 "maximize_window_key"
+wkey "<Super>Down"               "hide_window_key"
+wkey "<Super>Left"               "tile_left_key"
+wkey "<Super>Right"              "tile_right_key"
+if [ "$MODE" = mac ]; then
+  # The Super key sits where Command (⌘) is on Apple keyboards
+  key  "<Super>space"            "xfce4-popup-whiskermenu"
+  key  "<Super><Shift>3"         "xfce4-screenshooter -f"
+  key  "<Super><Shift>4"         "xfce4-screenshooter -r"
+  wkey "<Super>q"                "close_window_key"
+  wkey "<Super>m"                "hide_window_key"
+  wkey "<Super>Tab"              "cycle_windows_key"
+fi
+
+
+# ---------------------------------------------------------- look & feel
+if [ "$MODE" = windows ]; then
+  GTK=Chicago95; WM=Chicago95; ICONS=Chicago95; CURSOR=Chicago95_Cursor_Black
+  FONT="Liberation Sans 9"; TFONT="Liberation Sans Bold 9"; NOTIFY=Chicago95
+  WALL=/usr/share/backgrounds/lumen/lumen-classic.png
+else
+  GTK=Mac-OS-X-Cheetah; WM=Lumen-Aqua; CURSOR=DMZ-Black
+  ICONS=elementary-xfce; [ -d /usr/share/icons/$ICONS ] || ICONS=Papirus
+  FONT="Noto Sans 10"; TFONT="Noto Sans Bold 10"; NOTIFY=Default
+  WALL=/usr/share/backgrounds/lumen/lumen-aqua.png
+fi
+q -c xsettings -p /Net/ThemeName        -n -t string -s "$GTK"
+q -c xsettings -p /Net/IconThemeName    -n -t string -s "$ICONS"
+q -c xsettings -p /Gtk/CursorThemeName  -n -t string -s "$CURSOR"
+q -c xsettings -p /Gtk/FontName         -n -t string -s "$FONT"
+q -c xfwm4 -p /general/theme            -n -t string -s "$WM"
+q -c xfwm4 -p /general/title_font       -n -t string -s "$TFONT"
+q -c xfce4-notifyd -p /theme            -n -t string -s "$NOTIFY"
+
+# Wallpaper on every monitor and workspace xfdesktop knows about,
+# plus the monitors connected right now.
+props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$')
+for m in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}') 0; do
+  props="$props /backdrop/screen0/monitor$m/workspace0/last-image"
+done
+for p in $props; do
+  q -c xfce4-desktop -p "$p" -n -t string -s "$WALL"
+  q -c xfce4-desktop -p "${p%last-image}image-style" -n -t int -s 5
+done
+
+echo "$MODE" > "$CONF/lumen/layout"
+xfce4-panel -r >/dev/null 2>&1 || (setsid xfce4-panel >/dev/null 2>&1 &)
+xfdesktop --reload >/dev/null 2>&1 || true
+exit 0

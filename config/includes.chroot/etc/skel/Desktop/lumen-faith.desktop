@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen Faith
+Comment=Prayers, Rosary, liturgical calendar, Bible verses and journal
+Exec=lumen-faith
+Icon=lumen-faith
+Categories=X-Lumen-Faith;Education;
+Terminal=false
+StartupNotify=true

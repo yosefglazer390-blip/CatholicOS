@@ -1,0 +1,17 @@
+# live-build output
+.build/
+cache/
+chroot/
+binary/
+chroot.*
+binary.*
+*.iso
+*.part*
+build.log
+release/
+config/binary
+config/bootstrap
+config/chroot
+config/common
+config/source
+__pycache__/

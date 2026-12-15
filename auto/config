@@ -1,0 +1,20 @@
+#!/bin/sh
+# live-build configuration for Lumen OS (Debian 13 "trixie", amd64)
+set -e
+lb config noauto \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --debian-installer none \
+  --firmware-binary true \
+  --firmware-chroot true \
+  --security true \
+  --updates true \
+  --memtest none \
+  --chroot-squashfs-compression-type xz \
+  --iso-application "Lumen OS" \
+  --iso-publisher "Lumen OS Project" \
+  --iso-volume "LUMEN_OS" \
+  --bootappend-live "boot=live components quiet splash username=lumen user-fullname=Lumen hostname=lumen-os locales=en_US.UTF-8 keyboard-layouts=us" \
+  "${@}"
