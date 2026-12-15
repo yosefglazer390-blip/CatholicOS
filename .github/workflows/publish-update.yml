@@ -45,7 +45,7 @@ jobs:
           SIZE=$(stat -c %s out/lumen-update.tar.gz)
           # What's new: the top section of CHANGES.md if present, else recent commit titles
           if [ -f CHANGES.md ]; then
-            awk 'NR==1 && /^#/ {next} /^## / && seen++ {exit} {print}' CHANGES.md > notes.txt
+            awk '/^# / && NR==1 {next} /^## / {if (seen++) exit; next} {print}' CHANGES.md | sed '/./,$!d' > notes.txt
           else
             git log -8 --format='- %s' -- config tools > notes.txt
           fi
