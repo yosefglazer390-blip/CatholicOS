@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Learning Games
+Comment=Bible quiz, memory, math, spelling and more for kids
+Exec=lumen-games
+Icon=lumen-games
+Categories=Education;Game;KidsGame;X-Lumen-Faith;
+Keywords=kids;children;learn;quiz;math;spelling;bible;
+Terminal=false

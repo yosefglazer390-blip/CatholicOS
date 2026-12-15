@@ -2,7 +2,7 @@
 # Runs inside the image while it is being built.
 set -e
 
-chmod 0755 /usr/bin/lumen-faith /usr/bin/lumen-welcome /usr/bin/lumen-layout /usr/bin/lumen-updater /usr/sbin/lumen-update
+chmod 0755 /usr/bin/lumen-faith /usr/bin/lumen-welcome /usr/bin/lumen-layout /usr/bin/lumen-updater /usr/sbin/lumen-update /usr/bin/lumen-games /usr/sbin/lumen-install-app
 python3 -m compileall -q /usr/share/lumen || true
 
 # Branding (keep ID=debian so Debian tools keep working)

@@ -62,7 +62,7 @@ show-button-title=true
 show-button-icon=true
 position-categories-alternate=false
 position-search-alternate=true
-favorites=lumen-faith.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
+favorites=lumen-faith.desktop,lumen-games.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
 EOF
   # Window buttons on the right: minimize, maximize, close
   q -c xfwm4 -p /general/button_layout -n -t string -s "O|HMC"
@@ -88,7 +88,7 @@ button-icon=lumen-start
 show-button-title=false
 show-button-icon=true
 position-search-alternate=true
-favorites=lumen-faith.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
+favorites=lumen-faith.desktop,lumen-games.desktop,firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,libreoffice-impress.desktop,lumen-welcome.desktop
 EOF
   # Window buttons on the left, like a Mac: close, minimize, maximize
   q -c xfwm4 -p /general/button_layout -n -t string -s "CHM|O"

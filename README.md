@@ -17,6 +17,19 @@ A simple, family-friendly Catholic desktop for homes, schools and parishes, buil
 
 The Faith menu also has separate shortcuts that open straight to the Rosary, Prayers, Calendar, Bible Verses and Journal.
 
+**Learning Games**: kid-friendly games on the desktop and in the menu. Pick **Little Ones (4–6)**, **Kids (7–9)** or **Big Kids (10–13)**:
+
+| Game | What kids practice |
+|---|---|
+| 📖 Bible & Saints Quiz | 42 questions about Jesus, Mary, the Bible, the sacraments and the saints, each with a "did you know?" note |
+| 🃏 Memory Match | Memory and focus, using Catholic symbols (dove, lamb, candle, rosary…) |
+| 🌷 Math Garden | Adding and subtracting up to multiplying and dividing. Each right answer grows a flower |
+| 🔤 Word Builder | Spelling faith words (ARK, ANGEL, EUCHARIST…) from scrambled letters |
+| 🔢 Put It in Order | Sequencing the Christmas story, Holy Week, the Sign of the Cross, the Church year, the Gospels, the mysteries of the Rosary, and the days of Creation |
+| 🎒 More Learning Apps | Tux Paint and TuxMath built in. GCompris, Tux Typing, Potato Guy, KHangMan, KGeography, KTurtle and Stellarium install with one click and a parent's password |
+
+Kids earn ⭐ stars, and **🔊 Read to me** reads questions aloud for children who can't read yet. Parents can only install apps on the approved list in `/etc/lumen/installable-apps`.
+
 **Welcome to Lumen**: runs at first login (and is always in the menu).
 1. **Choose your look.** Both looks change the whole desktop, including the Faith app:
    - **Windows 98 style** (the default): teal desktop, gray 3-D beveled windows with navy title bars, a **Start** button and taskbar along the bottom, and the Chicago95 icons and cursor.

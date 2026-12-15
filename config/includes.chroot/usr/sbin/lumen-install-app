@@ -1,0 +1,16 @@
+#!/bin/sh
+# lumen-install-app PACKAGE — install one approved learning app.
+# Run through pkexec (a parent's / admin's password). Only packages listed in
+# /etc/lumen/installable-apps can be installed, so this can't be used to
+# install anything else.
+set -eu
+PKG="${1:-}"
+LIST=/etc/lumen/installable-apps
+case "$PKG" in ""|*[!a-z0-9.+-]*) echo "Invalid package name" >&2; exit 2 ;; esac
+if ! grep -qx "$PKG" "$LIST" 2>/dev/null; then
+  echo "$PKG is not on the approved list ($LIST)" >&2
+  exit 3
+fi
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q || true
+apt-get install -y -q "$PKG"
